@@ -173,7 +173,7 @@ function ProjectInfo({ legacy, setLegacy }: { legacy: boolean; setLegacy: (v: bo
             <img className="info-line" src="/media/info/gold-line.png" alt="" />
           </div>
         </div>
-        <div className="info-img"><img src={photo('exterior')} alt="Azure Suites" /></div>
+        <div className="info-img"><img src={INFO.image} alt="Hiranandani Sands, Alibaug" /></div>
       </div>
     )
   return (
@@ -341,8 +341,7 @@ export default function Interface() {
       <div className="frame"><div className="pending"><span>BROCHURE PENDING</span><code>{MEDIA.brochure}</code></div></div>
     ) : (
       <>
-        <Flipbook pages={MEDIA.brochurePages} />
-        <div className="actions"><a className="btn gold" href={MEDIA.brochure} download>Download brochure <Arrow /></a></div>
+        <Flipbook pages={MEDIA.brochurePages} download={MEDIA.brochure} />
       </>
     )
 

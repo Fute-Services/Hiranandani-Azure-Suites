@@ -40,8 +40,8 @@ aside.hidden{width:0!important;padding:0!important;opacity:0;border:0}
 .menu.active{color:var(--ivory);background:linear-gradient(90deg,rgba(201,178,138,.14),transparent)}
 .menu.active::before{height:60%}
 .menu.active .num,.menu.active svg{color:var(--gold)}
-.subtabs{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:22px;border-bottom:1px solid var(--line);max-width:760px}
-.subtab{position:relative;padding:12px 0;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:rgba(246,242,233,.55)}
+.subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px 26px;margin-top:22px;border-bottom:1px solid var(--line);max-width:100%}
+.subtab{position:relative;flex:none;white-space:nowrap;padding:12px 0;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:rgba(246,242,233,.55)}
 .subtab::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--gold);transition:width .35s var(--ease)}
 .subtab:hover{color:var(--ivory)}
 .subtab.on{color:var(--gold)}.subtab.on::after{width:100%}
@@ -244,6 +244,10 @@ footer{position:relative;height:58px;display:grid;grid-template-columns:1fr auto
 .film-v{background:#000;object-fit:contain;filter:none}
 /* brochure flipbook */
 .flipbook{margin-top:18px}
+.book-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-64px 0 14px auto;width:max-content;position:relative;z-index:2}
+.book-tools .btn:disabled{opacity:.35;pointer-events:none}
+.book-host.zoomed{display:block;overflow:auto;cursor:grab}
+.book-host.zoomed>div{margin:0 auto}
 .book-host{height:max(380px,calc(100dvh - 76px - 58px - 290px));display:flex;align-items:center;justify-content:center}
 .book-host>div{margin:0 auto}
 .flipbook .page{background:#fff;overflow:hidden}
