@@ -1,66 +1,126 @@
 /*
  * FS3D042 Hiranandani Azure Suites: all content lives here.
- * Text marked [TBC] and every media file below are pending client input.
- * To add media, drop a file into /public/media at the listed path: it appears automatically,
- * and until then a marked "PENDING" placeholder shows.
+ * Structure and copy follow the "Azure Suites - Sands Alibaug (polished)" prototype.
+ * Text marked [TBC] and media marked pending need client input: drop the file at the listed path.
  */
 
 export const PROJECT = {
-  name: 'Hiranandani Azure Suites',
-  location: '[TBC] Location',
-  intro: '[TBC] Short project introduction, from client-approved content.',
-  logo: '/media/logo.png',
+  name: 'Azure Suites',
+  place: 'Sands Alibaug',
+  note: 'Premium furnished serviced apartments at Hiranandani Sands, Alibaug.',
+  logo: '/media/logo.webp', // Hiranandani Communities logo (same file as Hiranandani Sands Alibaug)
 }
 
 export const MEDIA = {
-  aerial: '/media/aerial.jpg',          // home page aerial view
-  location: '/media/location-map.jpg',  // 2D location view
-  masterplan: '/media/masterplan.jpg',  // top-down master plan for hotspots
-  walkthrough: '/media/walkthrough.mp4',
+  elevation: '/media/elevation-front.jpg', // 959×1600, floor overlay is drawn to this size
+  locationVideo: '/media/location.mp4',    // pending: location film, as on Hiranandani Sands Alibaug
+  pano: '/media/360.jpg',                  // demo equirectangular image (Poly Haven, CC0)
+  brochure: '/media/brochure.pdf',         // pending
+  walkthrough: 'https://player.vimeo.com/video/1206030348?h=abb706b8ad&autoplay=1&dnt=1',
 }
 
-export type Cat = { id: string; label: string; icon?: string }
-export type Amenity = { id: string; cat: string; name: string; x: number; y: number; img: string; desc: string }
-export type Landmark = { id: string; name: string; kind: string; distance: string; x: number; y: number }
+// Demo photos (Unsplash, from the prototype), saved locally so presentations work offline.
+export const PHOTOS = ['exterior', 'night', 'living', 'bedroom', 'kitchen', 'pool', 'coast', 'garden', 'bath'] as const
+export type Photo = (typeof PHOTOS)[number]
+export const photo = (k: Photo) => `/media/photos/${k}.jpg`
 
-export const CATS: Cat[] = [
-  { id: 'all', label: 'All amenities' },
-  { id: 'leisure', label: 'Leisure', icon: 'M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0' },
-  { id: 'sports', label: 'Sports', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6c3 2.6 3 10.2 0 12.8M18.4 5.6c-3 2.6-3 10.2 0 12.8' },
-  { id: 'green', label: 'Landscape', icon: 'M12 21V11M12 11c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c4 0 6-3 6-7-4 0-6 3-6 7z' },
-  { id: 'community', label: 'Community', icon: 'M5 21V10a7 7 0 0 1 14 0v11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6' },
+export type SectionId = 'arrival' | 'destination' | 'community' | 'suites' | 'amenities' | 'gallery' | 'info' | 'brochure'
+export type Item = { tab: string; title: string; text: string; bg: Photo; place?: string }
+export type Section = { id: SectionId; title: string; icon: string; items: Item[] }
+
+export const SECTIONS: Section[] = [
+  { id: 'arrival', title: 'Arrival', icon: 'M12 3l7 9-7 9-7-9z', items: [
+    { tab: 'Introduction', title: 'Azure Suites', text: 'The art of effortless coastal living. Premium furnished serviced apartments within Hiranandani Sands, Alibaug.', bg: 'exterior' },
+  ] },
+  { id: 'destination', title: 'Destination', icon: 'M12 21s-6-5.4-6-11a6 6 0 0112 0c0 5.6-6 11-6 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4', items: [
+    { tab: 'Location Film', title: 'Hiranandani Sands', text: 'A coastal township in Alibaug, on the Konkan coast of Maharashtra.', bg: 'coast' },
+    { tab: 'Location Map', title: 'Discover Alibaug', text: 'A coastal destination on the Konkan coast of Maharashtra.', bg: 'coast', place: 'Alibaug' },
+    { tab: 'Sea Connectivity', title: 'Mandwa Jetty', text: 'Regional ferry connectivity linking Alibaug with Mumbai.', bg: 'coast', place: 'Mandwa Jetty' },
+    { tab: 'Road Connectivity', title: 'Atal Setu', text: 'Road connectivity to Mumbai via Navi Mumbai and the Atal Setu.', bg: 'coast', place: 'Atal Setu' },
+    { tab: 'Landmarks', title: 'Nagaon Beach', text: 'The surrounding coastline, beaches and leisure destinations.', bg: 'coast', place: 'Nagaon Beach' },
+    { tab: 'Mumbai Connection', title: 'Gateway of India', text: 'Passenger ferry connection from South Mumbai.', bg: 'coast', place: 'Gateway of India' },
+  ] },
+  { id: 'community', title: 'Community', icon: 'M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c.6-3 2.6-5 5-5s4.4 2 5 5M11 20c.6-3 2.6-5 5-5s4.4 2 5 5', items: [
+    { tab: 'Master Plan', title: 'A larger vision', text: 'Discover how Azure Suites sits within the wider Sands Alibaug community.', bg: 'garden' },
+    { tab: 'Parcel Location', title: 'Azure Suites', text: 'A distinctive address within the larger community.', bg: 'exterior' },
+    { tab: 'Community Lifestyle', title: 'Beyond your residence', text: 'Landscaped streets, open spaces and shared amenities for a considered community lifestyle.', bg: 'garden' },
+  ] },
+  { id: 'suites', title: 'Suite Explorer', icon: 'M4 4h16v16H4zM4 12h9V4M13 12v8', items: [
+    { tab: 'Elevation', title: 'Choose your floor', text: 'Hover over the tower and click a floor to open its plan.', bg: 'exterior' },
+    { tab: 'Floor Plan', title: 'Explore the floor', text: 'Click a suite to open its plan.', bg: 'exterior' },
+    { tab: 'Unit Plan', title: 'Your private retreat', text: 'Click any room to see how it lives.', bg: 'living' },
+    { tab: 'View from Suite', title: 'A coastal perspective', text: 'Illustrative view from a suite.', bg: 'coast' },
+  ] },
+  { id: 'amenities', title: 'Amenities', icon: 'M3 15c2 0 2-1.5 4.5-1.5S9.5 15 12 15s2.5-1.5 4.5-1.5S19 15 21 15M3 19c2 0 2-1.5 4.5-1.5S9.5 19 12 19s2.5-1.5 4.5-1.5S19 19 21 19M8 12V5a2 2 0 014 0M14 12V5a2 2 0 014 0', items: [
+    { tab: 'Swimming Pool', title: 'Resort-inspired relaxation', text: 'A refreshing retreat for residents.', bg: 'pool' },
+    { tab: 'Wellness', title: 'Restore your balance', text: 'A tranquil wellness experience.', bg: 'living' },
+    { tab: 'Fitness', title: 'Live actively', text: 'A dedicated fitness environment.', bg: 'living' },
+    { tab: 'Dining', title: 'Gather and unwind', text: 'Hospitality-inspired dining spaces.', bg: 'kitchen' },
+    { tab: 'Landscape', title: 'Reconnect with nature', text: 'Landscaped spaces for leisurely moments.', bg: 'garden' },
+    { tab: 'Residents Lounge', title: 'Spaces to connect', text: 'Elegant social and relaxation spaces.', bg: 'living' },
+  ] },
+  { id: 'gallery', title: 'Gallery', icon: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 10.8a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6', items: [
+    { tab: 'Exterior', title: 'Exterior collection', text: '', bg: 'exterior' },
+    { tab: 'Interior', title: 'Interior collection', text: '', bg: 'living' },
+  ] },
+  { id: 'info', title: 'Project Info', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', items: [
+    { tab: 'Project Overview', title: 'Project Overview', text: '', bg: 'exterior' },
+    { tab: 'The Legacy', title: 'The Hiranandani Legacy', text: '', bg: 'exterior' },
+  ] },
+  { id: 'brochure', title: 'Brochure', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', items: [
+    { tab: 'Brochure', title: 'Project brochure', text: 'Browse or download the Azure Suites brochure.', bg: 'exterior' },
+  ] },
 ]
 
-// shortcut: names, positions and descriptions are placeholders until the client's mapped amenity list arrives.
-export const AMENITIES: Amenity[] = [
-  { id: 'a1', cat: 'leisure', name: '[TBC] Amenity 1', x: 30, y: 35, img: '/media/amenities/a1.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a2', cat: 'leisure', name: '[TBC] Amenity 2', x: 45, y: 28, img: '/media/amenities/a2.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a3', cat: 'sports', name: '[TBC] Amenity 3', x: 60, y: 40, img: '/media/amenities/a3.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a4', cat: 'sports', name: '[TBC] Amenity 4', x: 70, y: 55, img: '/media/amenities/a4.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a5', cat: 'green', name: '[TBC] Amenity 5', x: 38, y: 62, img: '/media/amenities/a5.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a6', cat: 'green', name: '[TBC] Amenity 6', x: 52, y: 70, img: '/media/amenities/a6.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a7', cat: 'community', name: '[TBC] Amenity 7', x: 25, y: 50, img: '/media/amenities/a7.jpg', desc: '[TBC] Approved description.' },
-  { id: 'a8', cat: 'community', name: '[TBC] Amenity 8', x: 64, y: 22, img: '/media/amenities/a8.jpg', desc: '[TBC] Approved description.' },
+// Gallery per tab of the Gallery section: [photo, title, caption]
+export const GALLERY: [Photo, string, string][][] = [
+  [['exterior', 'Day Elevation', 'A contemporary coastal facade, framed by landscaped edges and generous balconies.'],
+   ['night', 'Night Elevation', 'The address glows after sunset with warm facade and landscape lighting.'],
+   ['garden', 'Entrance Court', 'A hospitality-inspired arrival court with a landscaped drop-off.'],
+   ['pool', 'Swimming Pool', 'A resort-style pool deck for slow mornings and sunset swims.'],
+   ['garden', 'Landscape Gardens', 'Shaded walkways and green courts that connect the community.'],
+   ['coast', 'Coastal Setting', 'Minutes from the beaches and jetties of the Alibaug coastline.']],
+  [['living', 'Living Room', 'A curated lounge with sofa seating, media console and ambient lighting.'],
+   ['kitchen', 'Dining', 'An intimate dining setting that opens onto the living space.'],
+   ['bedroom', 'Bedroom', 'A king-size bed, upholstered headboard and built-in wardrobes.'],
+   ['kitchen', 'Kitchenette', 'Modular cabinets with refrigerator, microwave and induction hob.'],
+   ['bath', 'Bathroom', 'Premium sanitaryware, a stone vanity and a glass shower enclosure.'],
+   ['living', 'Residents Lounge', 'Elegant social spaces to meet, relax and unwind.']],
 ]
 
-export const LANDMARKS: Landmark[] = [
-  { id: 'l1', name: '[TBC] Landmark 1', kind: 'Connectivity', distance: '[TBC]', x: 25, y: 30 },
-  { id: 'l2', name: '[TBC] Landmark 2', kind: 'Education', distance: '[TBC]', x: 70, y: 25 },
-  { id: 'l3', name: '[TBC] Landmark 3', kind: 'Healthcare', distance: '[TBC]', x: 65, y: 70 },
-  { id: 'l4', name: '[TBC] Landmark 4', kind: 'Retail', distance: '[TBC]', x: 30, y: 72 },
-]
-export const SITE = { x: 50, y: 50 } // project pin on the location map
+export const FLOORS = 31
+export const SUITES = ['A', 'B', 'C', 'D'] as const
 
-export const DETAILS: { label: string; value: string }[] = [
-  { label: 'Location', value: '[TBC]' },
-  { label: 'Configuration', value: '[TBC]' },
-  { label: 'Towers / floors', value: '[TBC]' },
-  { label: 'Land area', value: '[TBC]' },
-  { label: 'Possession', value: '[TBC]' },
-  { label: 'RERA no.', value: '[TBC]' },
-]
+export type RoomId = 'living' | 'dining' | 'bedroom' | 'kitchen' | 'bath' | 'balcony'
+export const ROOMS: Record<RoomId, { name: string; ph: Photo; t: string }> = {
+  living: { name: 'Living Room', ph: 'living', t: 'A curated lounge with sofa seating, media console and ambient lighting, opening onto the balcony.' },
+  dining: { name: 'Dining', ph: 'kitchen', t: 'An intimate dining setting beside the living area, ideal for relaxed meals.' },
+  bedroom: { name: 'Bedroom', ph: 'bedroom', t: 'King-size bed, upholstered headboard, wardrobes and bedside furniture.' },
+  kitchen: { name: 'Kitchenette', ph: 'kitchen', t: 'Modular cabinets with refrigerator, microwave and induction hob.' },
+  bath: { name: 'Bathroom', ph: 'bath', t: 'Premium sanitaryware, vanity and a glass shower enclosure.' },
+  balcony: { name: 'Balcony', ph: 'coast', t: 'A private outdoor deck with open coastal views.' },
+}
 
-export const GALLERY: { src: string; caption: string }[] = Array.from({ length: 8 }, (_, i) => ({
-  src: `/media/gallery/${String(i + 1).padStart(2, '0')}.jpg`,
-  caption: `[TBC] Gallery image ${i + 1}`,
-}))
+// Project Info: same layout as Hiranandani Sands Alibaug. Overview copy is pending client input.
+export const INFO = {
+  title: 'Project Overview',
+  tagline: '[TBC] Tagline',
+  text: 'Azure Suites brings premium furnished serviced apartments to Hiranandani Sands, Alibaug. [TBC] Approved overview copy.',
+  sections: [1, 2, 3].map((n) => ({ title: `[TBC] Highlight ${n}`, points: ['[TBC]', '[TBC]', '[TBC]'] })),
+}
+
+// Group legacy copy, identical to Hiranandani Sands Alibaug.
+export const LEGACY = {
+  title: ['The Hiranandani Legacy:', 'Over 45 Years of Excellence'],
+  sub: 'A Foundation of Trust',
+  text: 'Established in 1978, the Hiranandani Group is one of Mumbai’s most prestigious real estate developers, built on a vision of creating a "New India" through self-sufficient and enduring townships.',
+  stats: [
+    { value: '45+ Years', icon: '/media/info/years_icon.png', text: 'of exceeding expectations' },
+    { value: '100+ Awards', icon: '/media/info/awards_icon.png', text: 'won for excellence in development.' },
+    { value: '22,000+ Families', icon: '/media/info/families_icon.png', text: 'happy calling our townships home.' },
+  ],
+  serving: 'Powai, Panvel, Chennai, Thane, Gandhinagar, Khandala',
+}
+
+// "1st", "2nd", "3rd", "11th", "21st" …
+export const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th')
