@@ -20,3 +20,7 @@ assert.ok(FLOORS > 0)
 
 const pending = ['location.mp4', 'brochure.pdf'].filter((f) => !existsSync(new URL(`../public/media/${f}`, import.meta.url)))
 console.log(`data OK: ${SECTIONS.length} sections, ${GALLERY.flat().length} gallery images. Pending media: ${pending.join(', ') || 'none'}`)
+const { MEDIA } = await import('../lib/data.ts')
+for (const p of MEDIA.brochurePages) assert.ok(existsSync(new URL(`../public${p}`, import.meta.url)), `missing brochure page ${p}: run python scripts/brochure_pages.py`)
+assert.ok(!existsSync(new URL(`../public/media/brochure/${String(MEDIA.brochurePages.length + 1).padStart(3, '0')}.webp`, import.meta.url)), 'more brochure pages on disk than MEDIA.brochurePages lists')
+console.log(`brochure OK: ${MEDIA.brochurePages.length} flipbook pages`)

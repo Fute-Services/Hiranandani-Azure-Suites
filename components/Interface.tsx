@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Flipbook from './Flipbook'
 import { FLOORS, GALLERY, INFO, LEGACY, MEDIA, PROJECT, ROOMS, SECTIONS, SUITES, ord, photo, type RoomId } from '@/lib/data'
 
 /* Port of the "Azure Suites - Sands Alibaug (polished)" prototype: header, left menu, stage with a
@@ -256,7 +257,7 @@ export default function Interface() {
   const chooseFloor = (f: number) => { setFloor(f); setSub(1) }
   const chooseUnit = (u: string) => { setUnit(u); setRoom('living'); setSub(2) }
   const f = floor || 1
-  const wide = id === 'gallery' || (id === 'suites' && sub < 3)
+  const wide = id === 'gallery' || id === 'brochure' || (id === 'suites' && sub < 3)
 
   let body: React.ReactNode = null
   if (id === 'arrival')
@@ -340,7 +341,7 @@ export default function Interface() {
       <div className="frame"><div className="pending"><span>BROCHURE PENDING</span><code>{MEDIA.brochure}</code></div></div>
     ) : (
       <>
-        <div className="frame"><iframe className="doc" src={MEDIA.brochure} title="Project brochure" /></div>
+        <Flipbook pages={MEDIA.brochurePages} />
         <div className="actions"><a className="btn gold" href={MEDIA.brochure} download>Download brochure <Arrow /></a></div>
       </>
     )

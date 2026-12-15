@@ -17,6 +17,8 @@ export const MEDIA = {
   locationVideo: '/media/location.mp4',    // input drive: Hiranandani Sands MAP (2).mp4
   pano: '/media/360.jpg',                  // demo equirectangular image (Poly Haven, CC0)
   brochure: '/media/brochure.pdf',         // input drive: Hiranandani Sands Brochure Plots Sector Final.pdf
+  // Flipbook pages rendered from brochure.pdf by scripts/brochure_pages.py (rerun after replacing the PDF)
+  brochurePages: Array.from({ length: 108 }, (_, i) => `/media/brochure/${String(i + 1).padStart(3, '0')}.webp`),
   walkthrough: 'https://player.vimeo.com/video/1206030348?h=abb706b8ad&autoplay=1&dnt=1',
 }
 
