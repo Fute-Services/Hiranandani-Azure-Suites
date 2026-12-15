@@ -8,14 +8,15 @@ export const PROJECT = {
   name: 'Azure Suites',
   place: 'Sands Alibaug',
   note: 'Premium furnished serviced apartments at Hiranandani Sands, Alibaug.',
-  logo: '/media/logo.webp', // Hiranandani Communities logo (same file as Hiranandani Sands Alibaug)
+  logo: '/media/logo-light.png',        // input drive hiranandaniLogo.png, grey text made ivory for the dark header
+  splashLogo: '/media/sands-alibaug-logo.png', // input drive alibaug.jpeg (Hiranandani_alibaug_logo), background removed
 }
 
 export const MEDIA = {
   elevation: '/media/elevation-front.jpg', // 959×1600, floor overlay is drawn to this size
-  locationVideo: '/media/location.mp4',    // pending: location film, as on Hiranandani Sands Alibaug
+  locationVideo: '/media/location.mp4',    // input drive: Hiranandani Sands MAP (2).mp4
   pano: '/media/360.jpg',                  // demo equirectangular image (Poly Haven, CC0)
-  brochure: '/media/brochure.pdf',         // pending
+  brochure: '/media/brochure.pdf',         // input drive: Hiranandani Sands Brochure Plots Sector Final.pdf
   walkthrough: 'https://player.vimeo.com/video/1206030348?h=abb706b8ad&autoplay=1&dnt=1',
 }
 

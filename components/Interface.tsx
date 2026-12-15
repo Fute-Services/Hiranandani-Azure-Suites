@@ -349,7 +349,7 @@ export default function Interface() {
     <>
       {splash && (
         <button type="button" className="splash" aria-label="Enter" onClick={() => setSplash(false)}>
-          <img src={PROJECT.logo} alt="Hiranandani Communities" />
+          <img src={PROJECT.splashLogo} alt="Hiranandani Sands Alibaug" />
           <b>AZURE SUITES</b>
           <small>SANDS ALIBAUG</small>
         </button>
