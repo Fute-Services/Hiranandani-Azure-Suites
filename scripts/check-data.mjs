@@ -1,15 +1,22 @@
 // Self-check of lib/data.ts content: run with `npm run check` after editing content.
-import { readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
-const src = readFileSync(new URL('../lib/data.ts', import.meta.url), 'utf8')
-const cats = [...src.matchAll(/\{ id: '(\w+)', label:/g)].map((m) => m[1])
-const items = [...src.matchAll(/\{ id: '(\w+)'(?:, cat: '(\w+)')?[^}]*?x: ([\d.]+), y: ([\d.]+)/g)]
-assert.ok(cats.includes('all'), 'CATS needs an "all" entry')
-const ids = items.map((m) => m[1])
-assert.equal(new Set(ids).size, ids.length, 'duplicate amenity/landmark ids')
-for (const [, id, cat, x, y] of items) {
-  if (cat) assert.ok(cats.includes(cat), `${id}: unknown category ${cat}`)
-  for (const v of [+x, +y]) assert.ok(v >= 0 && v <= 100, `${id}: position ${v} outside 0-100`)
+const { SECTIONS, GALLERY, PHOTOS, ROOMS, FLOORS, ord } = await import('../lib/data.ts')
+
+const ids = SECTIONS.map((s) => s.id)
+assert.equal(new Set(ids).size, ids.length, 'duplicate section ids')
+for (const id of ['arrival', 'destination', 'community', 'suites', 'gallery', 'info', 'brochure']) assert.ok(ids.includes(id), `missing section ${id}`)
+for (const s of SECTIONS) assert.ok(s.items.length > 0, `${s.id}: no items`)
+assert.equal(GALLERY.length, SECTIONS.find((s) => s.id === 'gallery').items.length, 'one gallery list per Gallery tab')
+assert.equal(SECTIONS.find((s) => s.id === 'info').items.length, 2, 'Project Info needs Overview + Legacy tabs')
+
+const used = [...SECTIONS.flatMap((s) => s.items.map((i) => i.bg)), ...GALLERY.flat().map((g) => g[0]), ...Object.values(ROOMS).map((r) => r.ph)]
+for (const p of used) {
+  assert.ok(PHOTOS.includes(p), `unknown photo ${p}`)
+  assert.ok(existsSync(new URL(`../public/media/photos/${p}.jpg`, import.meta.url)), `missing public/media/photos/${p}.jpg`)
 }
-const tbc = (src.match(/\[TBC\]/g) || []).length
-console.log(`data OK: ${cats.length} categories, ${items.length} hotspots/landmarks, ${tbc} [TBC] placeholders pending client content`)
+assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31].map(ord), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '31st'])
+assert.ok(FLOORS > 0)
+
+const pending = ['location.mp4', 'brochure.pdf'].filter((f) => !existsSync(new URL(`../public/media/${f}`, import.meta.url)))
+console.log(`data OK: ${SECTIONS.length} sections, ${GALLERY.flat().length} gallery images. Pending media: ${pending.join(', ') || 'none'}`)

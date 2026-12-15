@@ -1,262 +1,437 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import Media from './Media'
-import { AMENITIES, CATS, DETAILS, GALLERY, LANDMARKS, MEDIA, PROJECT, SITE } from '@/lib/data'
+import { useEffect, useRef, useState } from 'react'
+import { FLOORS, GALLERY, INFO, LEGACY, MEDIA, PROJECT, ROOMS, SECTIONS, SUITES, ord, photo, type RoomId } from '@/lib/data'
 
-/* Layout follows the team's project-l-t presentation: left chapter rail, top brand + round actions,
-   bottom-centre sub-tabs, serif titles bottom-left, gold-bordered map labels. */
+/* Port of the "Azure Suites - Sands Alibaug (polished)" prototype: header, left menu, stage with a
+   cross-fading background, footer with section dots. Adds the client list: walkthrough, location film,
+   360°, brochure, and Project Info / Legacy as on Hiranandani Sands Alibaug. */
+/* eslint-disable @next/next/no-img-element */
 
-type View = 'home' | 'location' | 'plan' | 'details' | 'gallery'
-const VIEWS: { id: View; label: string; icon: string }[] = [
-  { id: 'home', label: 'Overview', icon: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6' },
-  { id: 'location', label: 'Location', icon: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5' },
-  { id: 'plan', label: 'Plans', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
-  { id: 'details', label: 'Details', icon: 'M4 21V8l8-5 8 5v13M9 21v-6h6v6M9 10h.01M15 10h.01' },
-  { id: 'gallery', label: 'Gallery', icon: 'M3 5h18v14H3zM3 15l5-5 5 5 3-3 5 5M15.5 9.5h.01' },
-]
-const catById = Object.fromEntries(CATS.map((c) => [c.id, c]))
+const N = SECTIONS.length
+const at = (id: string) => SECTIONS.findIndex((s) => s.id === id)
 const wrap = (i: number, n: number) => (i + n) % n
 
-function Icon({ d }: { d: string }) {
+function Icon({ d, size }: { d: string; size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="i" viewBox="0 0 24 24" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
       <path d={d} />
     </svg>
   )
 }
-const PREV = 'M15 6l-6 6 6 6'
-const NEXT = 'M9 6l6 6-6 6'
-const INFO = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01'
-const FULL = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'
+const Arrow = () => <Icon d="M5 12h14M13 6l6 6-6 6" size={14} />
 
-function Title({ eyebrow, title }: { eyebrow?: string; title: string }) {
+/* Drag-to-look 360° viewer: pans an equirectangular image horizontally, auto-rotating until touched. */
+function Pano({ src }: { src: string }) {
+  const el = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const d = el.current!
+    let x = 0, drag: number | null = null, idle = true, raf = 0
+    const tick = () => { if (idle) x -= 0.25; d.style.backgroundPositionX = `${x}px`; raf = requestAnimationFrame(tick) }
+    const down = (e: PointerEvent) => { drag = e.clientX; idle = false; d.setPointerCapture(e.pointerId) }
+    const move = (e: PointerEvent) => { if (drag !== null) { x += e.clientX - drag; drag = e.clientX } }
+    const up = () => { drag = null }
+    d.addEventListener('pointerdown', down); d.addEventListener('pointermove', move); d.addEventListener('pointerup', up)
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); d.removeEventListener('pointerdown', down); d.removeEventListener('pointermove', move); d.removeEventListener('pointerup', up) }
+  }, [])
+  return <div ref={el} className="pano" role="img" aria-label="360° view, drag to look around" style={{ backgroundImage: `url("${src}")` }} />
+}
+
+/* Front elevation with one clickable band per floor (drawn in the image's 959×1600 space). */
+const FL_TOP = 297, FL_BOT = 1365
+function Elevation({ floor, onPick }: { floor: number; onPick: (f: number) => void }) {
+  const [hov, setHov] = useState(0)
+  const h = (FL_BOT - FL_TOP) / FLOORS
   return (
-    <div className="title" key={title}>
-      <h1>{title}</h1>
-      <span className="rule" />
-      {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+    <div className="canvas bleed full tall elev-on">
+      <div className="hint"><small>SELECT A FLOOR</small><span>{hov ? `${ord(hov)} Floor` : floor ? `${ord(floor)} Floor selected` : 'Hover a floor'}</span></div>
+      <div className="elevs one">
+        <figure className="epane">
+          <div className="ebox">
+            <img src={MEDIA.elevation} alt="Front Elevation" />
+            <svg viewBox="0 0 959 1600" preserveAspectRatio="xMidYMid meet">
+              {Array.from({ length: FLOORS }, (_, k) => k + 1).map((f) => {
+                const y = FL_BOT - f * h
+                return (
+                  <g key={f} className={`fl${floor === f ? ' sel' : ''}${hov === f ? ' hv' : ''}`} onClick={() => onPick(f)} onMouseEnter={() => setHov(f)} onMouseLeave={() => setHov(0)}>
+                    <rect className="hit" x={236} y={y} width={542} height={h} />
+                    <g className="tag" transform={`translate(790,${y + h / 2})`}>
+                      <rect x={0} y={-26} width={200} height={52} rx={26} />
+                      <text x={100} y={10} textAnchor="middle">{ord(f).toUpperCase()} FLOOR</text>
+                    </g>
+                  </g>
+                )
+              })}
+            </svg>
+          </div>
+          <figcaption>Front Elevation</figcaption>
+        </figure>
+      </div>
+    </div>
+  )
+}
+
+const SUITE_POS: Record<(typeof SUITES)[number], [number, number]> = { A: [30, 30], B: [330, 30], C: [30, 215], D: [330, 215] }
+function FloorPlan({ unit, open }: { unit: string | null; open: (u: string) => void }) {
+  return (
+    <svg className="fplan" viewBox="0 0 600 380">
+      <rect x="20" y="20" width="560" height="340" fill="#efe7d8" stroke="#0c2128" strokeWidth="5" />
+      <rect x="270" y="20" width="60" height="340" fill="#e2d8c5" /><rect x="20" y="175" width="560" height="30" fill="#e2d8c5" />
+      <rect x="278" y="160" width="44" height="60" fill="#cfc3ab" stroke="#0c2128" strokeWidth="1.5" />
+      <text x="300" y="194" textAnchor="middle" fontSize="9" letterSpacing="2" fill="#0c2128">LIFT</text>
+      {SUITES.map((u) => {
+        const [x, y] = SUITE_POS[u]
+        return (
+          <g key={u} className={`st${unit === u ? ' sel' : ''}`} onClick={() => open(u)}>
+            <rect x={x} y={y} width="240" height="135" stroke="#0c2128" strokeWidth="2" />
+            <text x={x + 120} y={y + 66} textAnchor="middle" fontSize="22" fontFamily="var(--serif)">Suite {u}</text>
+            <text x={x + 120} y={y + 88} textAnchor="middle" fontSize="9" letterSpacing="3">VIEW PLAN →</text>
+          </g>
+        )
+      })}
+      <text x="300" y="372" textAnchor="middle" fontSize="9" letterSpacing="3" fill="#0c2128" opacity=".6">COMMON CORRIDOR · LIFT CORE</text>
+    </svg>
+  )
+}
+
+const ROOM_SHAPES: [RoomId, React.ReactNode, number, number][] = [
+  ['bedroom', <rect key="s" x="15" y="15" width="175" height="145" />, 102, 92],
+  ['dining', <rect key="s" x="190" y="15" width="135" height="145" />, 257, 92],
+  ['bath', <rect key="s" x="325" y="15" width="110" height="100" />, 380, 70],
+  ['kitchen', <rect key="s" x="15" y="160" width="125" height="120" />, 77, 224],
+  ['living', <polygon key="s" points="140,160 325,160 325,115 435,115 435,280 140,280" />, 300, 230],
+  ['balcony', <rect key="s" x="15" y="280" width="420" height="30" />, 225, 300],
+]
+function UnitPlan({ room, pick }: { room: RoomId; pick: (r: RoomId) => void }) {
+  return (
+    <svg className="uplan" viewBox="0 0 450 320">
+      <g className="rooms">
+        {ROOM_SHAPES.map(([k, shape, tx, ty]) => (
+          <g key={k} className={`rm${room === k ? ' sel' : ''}`} onClick={() => pick(k)}>
+            {shape}
+            <text x={tx} y={ty} textAnchor="middle">{ROOMS[k].name.toUpperCase()}</text>
+          </g>
+        ))}
+      </g>
+      <path d="M15 15h420v265H15z M190 15v145H15 M140 160v120 M325 15v100h110" fill="none" stroke="#0c2128" strokeWidth="5" pointerEvents="none" />
+      <path d="M190 160h135" stroke="#0c2128" strokeWidth="1" strokeDasharray="4 4" pointerEvents="none" />
+      <rect x="15" y="280" width="420" height="30" fill="none" stroke="#0c2128" strokeWidth="1.5" pointerEvents="none" />
+    </svg>
+  )
+}
+
+function MasterPlan({ explore }: { explore: () => void }) {
+  return (
+    <>
+      <div className="frame"><div className="plan" style={{ padding: 0 }}><svg viewBox="0 0 600 340">
+        <defs><pattern id="tr" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.4" fill="#8aa180" /></pattern></defs>
+        <rect width="600" height="340" fill="#a9b99c" />
+        <path d="M0 0h104q-46 170 24 340H0Z" fill="#7fb0bd" /><path d="M0 0h88q-38 170 20 340H0Z" fill="#6aa0ae" />
+        <text x="34" y="175" fill="#f6f2e9" fontSize="11" letterSpacing="4" transform="rotate(-90 34 175)" textAnchor="middle">ARABIAN SEA</text>
+        <path d="M168 0v340M136 168h464" stroke="#efe7d6" strokeWidth="18" />
+        <path d="M168 0v340M136 168h464" stroke="#d9cdb3" strokeWidth="1" strokeDasharray="6 6" />
+        <g fill="url(#tr)"><rect x="196" y="22" width="150" height="122" /><rect x="380" y="22" width="196" height="122" /></g>
+        <g fill="#e2d6bf" opacity=".9"><rect x="206" y="32" width="56" height="44" /><rect x="276" y="32" width="56" height="44" /><rect x="392" y="32" width="70" height="44" /><rect x="476" y="32" width="88" height="44" /></g>
+        <g className="parcel" onClick={explore}>
+          <rect x="196" y="194" width="380" height="124" fill="#c9b28a" stroke="#fff" strokeWidth="3" />
+          <rect x="196" y="194" width="380" height="124" fill="none" stroke="#0c2128" strokeWidth="1" strokeDasharray="4 4" opacity=".4" />
+          <text x="386" y="252" textAnchor="middle" fill="#0c2128" fontSize="24" fontFamily="var(--serif)">Azure Suites</text>
+          <text x="386" y="276" textAnchor="middle" fill="#0c2128" fontSize="10" letterSpacing="3">EXPLORE SUITES →</text>
+        </g>
+        <circle cx="572" cy="164" r="12" fill="#efe7d6" stroke="#0c2128" strokeWidth="1" /><path d="M572 154l4 11h-8z" fill="#0c2128" />
+      </svg></div></div>
+      <div className="legend">
+        <span><i style={{ background: '#c9b28a' }} />Azure Suites</span><span><i style={{ background: '#8aa180' }} />Landscape</span>
+        <span><i style={{ background: '#e2d6bf' }} />Other parcels</span><span><i style={{ background: '#7fb0bd' }} />Waterfront</span>
+      </div>
+    </>
+  )
+}
+
+/* Project Info and Legacy, the cream layout of Hiranandani Sands Alibaug. */
+function ProjectInfo({ legacy, setLegacy }: { legacy: boolean; setLegacy: (v: boolean) => void }) {
+  if (!legacy)
+    return (
+      <div className="pinfo" key="info">
+        <div className="info-text">
+          <img className="info-circle" src="/media/info/circle.png" alt="" />
+          <div className="info-body">
+            <h1>{INFO.title}</h1>
+            <p className="info-tag">{INFO.tagline}</p>
+            <p className="info-copy">{INFO.text}</p>
+            {INFO.sections.map((sec, i) => (
+              <div className="info-sec" key={i}>
+                <h3>{sec.title}</h3>
+                <ul>{sec.points.map((pt, k) => <li key={k}>{pt}</li>)}</ul>
+              </div>
+            ))}
+            <button type="button" className="info-legacy" onClick={() => setLegacy(true)}>
+              <img src="/media/info/legacy-button.png" alt="The Legacy" />
+            </button>
+            <img className="info-line" src="/media/info/gold-line.png" alt="" />
+          </div>
+        </div>
+        <div className="info-img"><img src={photo('exterior')} alt="Azure Suites" /></div>
+      </div>
+    )
+  return (
+    <div className="pinfo legacy" key="legacy">
+      <div className="info-text">
+        <img className="info-circle" src="/media/info/circle.png" alt="" />
+        <div className="info-body">
+          <h1>{LEGACY.title.map((t) => <span key={t}>{t}</span>)}</h1>
+          <h2>{LEGACY.sub}</h2>
+          <p className="info-copy">{LEGACY.text}</p>
+          <div className="stats">
+            {LEGACY.stats.map((st) => (
+              <div key={st.value}><h3>{st.value}</h3><img src={st.icon} alt="" /><p>{st.text}</p></div>
+            ))}
+          </div>
+          <p className="serving"><b>Proudly Serving: </b>{LEGACY.serving}</p>
+        </div>
+      </div>
+      <div className="info-img"><img className="legacy-img" src="/media/info/legacy.webp" alt="The Hiranandani legacy" /></div>
+      <img className="legacy-circle" src="/media/info/legacy-circle.png" alt="" />
+      <button type="button" className="info-back" aria-label="Back to project overview" onClick={() => setLegacy(false)}>
+        <img src="/media/info/back.png" alt="" />
+      </button>
     </div>
   )
 }
 
 export default function Interface() {
-  const [intro, setIntro] = useState(true)
-  const [view, setView] = useState<View>('home')
-  const [cat, setCat] = useState('all')
-  const [amenity, setAmenity] = useState<number | null>(null)
-  const [photo, setPhoto] = useState<number | null>(null)
+  const [splash, setSplash] = useState(true)
+  const [section, setSection] = useState(0)
+  const [sub, setSub] = useState(0)
+  const [gi, setGi] = useState(0)
+  const [floor, setFloor] = useState(0)
+  const [unit, setUnit] = useState<string | null>(null)
+  const [room, setRoom] = useState<RoomId>('living')
+  const [menu, setMenu] = useState(true)
   const [film, setFilm] = useState(false)
-  const [filmMissing, setFilmMissing] = useState(false)
-  const vid = useRef<HTMLVideoElement>(null)
+  const [pano, setPano] = useState(false)
+  const [brochureMissing, setBrochureMissing] = useState(false)
+  const [bg, setBg] = useState({ a: '', b: '', front: 'a' as 'a' | 'b' })
 
-  const go = (v: View) => {
-    setView(v)
-    setAmenity(null)
-    setPhoto(null)
-  }
-  const closeFilm = useCallback(() => {
-    vid.current?.pause()
-    setFilm(false)
-  }, [])
-  const toggleFull = () => {
-    if (document.fullscreenElement) document.exitFullscreen()
-    else document.documentElement.requestFullscreen?.().catch(() => {})
-  }
+  const d = SECTIONS[section]
+  const item = d.items[sub]
+  const id = d.id
+  const suitesAt = at('suites')
+  const go = (i: number) => { setSection(i); setSub(0); setGi(0) }
+  const select = (i: number) => { setSub(i); setGi(0) }
+  const step = (k: number) => go(wrap(section + k, N))
 
-  // Fallback if the exit animation never runs (e.g. reduced-motion users).
+  // Background follows the gallery image, the selected room, or the item's photo; two layers cross-fade.
+  const bgUrl = photo(id === 'gallery' ? GALLERY[sub][gi][0] : id === 'suites' && sub === 2 ? ROOMS[room].ph : item.bg)
   useEffect(() => {
-    const t = setTimeout(() => setIntro(false), 3600)
+    setBg((p) => (p[p.front] === bgUrl ? p : p.front === 'a' ? { ...p, b: bgUrl, front: 'b' } : { ...p, a: bgUrl, front: 'a' }))
+  }, [bgUrl])
+
+  useEffect(() => {
+    const t = setTimeout(() => setSplash(false), 2600)
+    fetch(MEDIA.brochure, { method: 'HEAD' }).then((r) => setBrochureMissing(!r.ok), () => setBrochureMissing(true))
     return () => clearTimeout(t)
   }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-      if (e.key === 'Escape') {
-        if (film) closeFilm()
-        else if (photo !== null) setPhoto(null)
-        else if (amenity !== null) setAmenity(null)
-      }
-      if (step && photo !== null) setPhoto(wrap(photo + step, GALLERY.length))
-      else if (step && amenity !== null) setAmenity(wrap(amenity + step, AMENITIES.length))
+      if (e.key === 'Escape') { setFilm(false); setPano(false); return }
+      if (film || pano) return
+      const n = d.items.length
+      if (e.key === 'ArrowRight') step(1)
+      if (e.key === 'ArrowLeft') step(-1)
+      if (e.key === 'ArrowDown') { e.preventDefault(); select(wrap(sub + 1, n)) }
+      if (e.key === 'ArrowUp') { e.preventDefault(); select(wrap(sub - 1, n)) }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [film, photo, amenity, closeFilm])
+  })
 
-  const on = (v: View) => (view === v ? ' on' : '')
-  const a = amenity === null ? null : AMENITIES[amenity]
+  const cinema = () => {
+    setMenu(!menu)
+    if (menu && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {})
+    else if (!menu && document.fullscreenElement) document.exitFullscreen?.()
+  }
+  const chooseFloor = (f: number) => { setFloor(f); setSub(1) }
+  const chooseUnit = (u: string) => { setUnit(u); setRoom('living'); setSub(2) }
+  const f = floor || 1
+  const wide = id === 'gallery' || (id === 'suites' && sub < 3)
 
-  return (
-    <div id="app">
-      {/* Opening title card; fades out by itself or on tap, then the home page animates in. */}
-      {intro && (
-        <button type="button" className="intro" aria-label="Enter" onClick={() => setIntro(false)} onAnimationEnd={(e) => e.animationName === 'introOut' && setIntro(false)}>
-          <span className="intro-name">Hiranandani</span>
-          <span className="rule" />
-          <span className="intro-title">Azure Suites</span>
-        </button>
-      )}
-      <header className="top">
-        <div className="brand">
-          <span className="logo">Hiranandani</span>
-          <span className="divider" />
-          <span className="proj">
-            <b>AZURE SUITES</b>
-            <small>{PROJECT.location}</small>
-          </span>
-        </div>
-        <div className="actions">
-          <button type="button" className="round" aria-label="Project details" onClick={() => go('details')}><Icon d={INFO} /></button>
-          <button type="button" className="round" aria-label="Toggle full-screen presentation" onClick={toggleFull}><Icon d={FULL} /></button>
-        </div>
-      </header>
-
-      <nav className="rail" aria-label="Project chapters">
-        {VIEWS.map((v) => (
-          <button key={v.id} type="button" className="railItem" aria-pressed={view === v.id} onClick={() => go(v.id)}>
-            <Icon d={v.icon} />
-            <span>{v.label}</span>
-          </button>
-        ))}
-      </nav>
-
-      {/* OVERVIEW: aerial view */}
-      <section className={`view${on('home')}`} aria-label="Overview">
-        <Media src={MEDIA.aerial} alt="Aerial view of Hiranandani Azure Suites" />
-        <div className="scrim-b" />
-        {!intro && (
-          <>
-            <Title title={PROJECT.name} />
-            <div className="dock">
-              <div className="seg">
-                <button type="button" aria-pressed>Overview</button>
-                <button type="button" aria-pressed={false} onClick={() => setFilm(true)}>Walkthrough</button>
-              </div>
-            </div>
-          </>
-        )}
-      </section>
-
-      {/* LOCATION: 2D map with always-on labels */}
-      <section className={`view${on('location')}`} aria-label="Location">
-        <div className="stage">
-          <Media src={MEDIA.location} alt="2D location map" />
-          <div className="tag site" style={{ left: `${SITE.x}%`, top: `${SITE.y}%` }}>
-            <span className="label">{PROJECT.name}</span>
-          </div>
-          {LANDMARKS.map((l, i) => (
-            <div key={l.id} className="tag" style={{ left: `${l.x}%`, top: `${l.y}%`, ['--i' as string]: i + 1 }}>
-              <span className="label">{l.name}<small>{l.kind} · {l.distance}</small></span>
-            </div>
-          ))}
-        </div>
-        <div className="scrim-b" />
-        <Title title={PROJECT.location} eyebrow={PROJECT.name} />
-      </section>
-
-      {/* PLANS: master plan with amenity hotspots */}
-      <section className={`view${on('plan')}`} aria-label="Interactive master plan">
-        <div className="stage">
-          <Media src={MEDIA.masterplan} alt="Master plan" />
-          {AMENITIES.map((s, i) =>
-            cat !== 'all' && s.cat !== cat ? null : (
-              <div key={`${cat}-${s.id}`} className={`spot${s.x > 62 ? ' flip' : ''}`} style={{ left: `${s.x}%`, top: `${s.y}%`, ['--i' as string]: i }}>
-                <button type="button" aria-label={`Open ${s.name}`} onClick={() => setAmenity(i)}>
-                  <Icon d={catById[s.cat].icon!} />
-                </button>
-                <div className="tip"><b>{s.name}</b><span>{catById[s.cat].label}</span></div>
-              </div>
-            ),
-          )}
-        </div>
-        <div className="scrim-b" />
-        <div className="dock">
-          <div className="seg" role="group" aria-label="Filter amenities">
-            {CATS.map((c) => (
-              <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
-                {c.label} <span className="count">{c.id === 'all' ? AMENITIES.length : AMENITIES.filter((s) => s.cat === c.id).length}</span>
-              </button>
-            ))}
+  let body: React.ReactNode = null
+  if (id === 'arrival')
+    body = (
+      <div className="actions">
+        <button className="btn gold" onClick={() => go(1)}>Discover Azure Suites <Arrow /></button>
+        <button className="btn" onClick={() => go(suitesAt)}>Choose your floor</button>
+        <button className="btn" onClick={() => setFilm(true)}>Watch walkthrough</button>
+      </div>
+    )
+  if (id === 'destination')
+    body = item.place ? (
+      <div className="frame">
+        <iframe className="map" loading="lazy" title={`${item.place} map`} src={`https://maps.google.com/maps?q=${encodeURIComponent(item.place + ', Maharashtra, India')}&z=12&output=embed`} />
+        <div className="map-cap"><span>{item.tab}</span><b>{item.place}</b></div>
+      </div>
+    ) : (
+      <div className="frame">
+        <video className="map film-v" src={MEDIA.locationVideo} poster={photo('coast')} preload="metadata" autoPlay muted loop playsInline controls />
+        <div className="map-cap"><span>Location film</span><b>Hiranandani Sands, Alibaug</b></div>
+      </div>
+    )
+  if (id === 'community' && sub < 2)
+    body = (
+      <>
+        <MasterPlan explore={() => go(suitesAt)} />
+        <div className="actions"><button className="btn gold" onClick={() => go(suitesAt)}>Explore suites <Arrow /></button></div>
+      </>
+    )
+  if (id === 'suites' && sub === 0) body = <Elevation floor={floor} onPick={chooseFloor} />
+  if (id === 'suites' && sub === 1)
+    body = (
+      <>
+        <div className="canvas full"><FloorPlan unit={unit} open={chooseUnit} /></div>
+        <div className="actions"><button className="btn" onClick={() => select(0)}>← Back to elevation</button><span className="tagline">{ord(f)} Floor · click a suite to open its plan</span></div>
+      </>
+    )
+  if (id === 'suites' && sub === 2) {
+    const R = ROOMS[room]
+    body = (
+      <div className="split room">
+        <div className="canvas"><UnitPlan room={room} pick={setRoom} /></div>
+        <div className="info">
+          <span className="k">{ord(f)} Floor · Suite {unit ?? 'A'}</span>
+          <h4>{R.name}</h4>
+          <div className="pic"><img key={room} src={photo(R.ph)} alt={R.name} /></div>
+          <p>{R.t}</p>
+          <div className="back">
+            <button className="btn" onClick={() => select(1)}>← Floor plan</button>
+            <button className="btn gold" onClick={() => go(at('amenities'))}>Amenities <Arrow /></button>
           </div>
         </div>
-        {a && (
-          <div className="modal" role="dialog" aria-label={a.name}>
-            <Media key={a.id} src={a.img} alt={a.name} />
-            <div className="scrim-b" />
-            <div className="title" key={a.id}>
-              <h1>{a.name}</h1>
-              <span className="rule" />
-              <div className="eyebrow">{catById[a.cat].label}</div>
-              <p>{a.desc}</p>
-            </div>
-            <div className="dock">
-              <div className="seg">
-                <button type="button" aria-label="Previous amenity" onClick={() => setAmenity(wrap(amenity! - 1, AMENITIES.length))}><Icon d={PREV} /></button>
-                <button type="button" aria-pressed onClick={() => setAmenity(null)}>Back to plan</button>
-                <button type="button" aria-label="Next amenity" onClick={() => setAmenity(wrap(amenity! + 1, AMENITIES.length))}><Icon d={NEXT} /></button>
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* DETAILS */}
-      <section className={`view${on('details')}`} aria-label="Project details">
-        <Media src={MEDIA.aerial} alt="" />
-        <div className="scrim-full" />
-        <div className="details">
-          <h1>{PROJECT.name}</h1>
-          <span className="rule" />
-          <p>{PROJECT.intro}</p>
-          <dl>
-            {DETAILS.map((d) => (
-              <div key={d.label}><dt>{d.label}</dt><dd>{d.value}</dd></div>
-            ))}
-          </dl>
+      </div>
+    )
+  }
+  if (id === 'gallery') {
+    const L = GALLERY[sub], g = L[gi]
+    const show = (i: number) => setGi(wrap(i, L.length))
+    body = (
+      <div className="viewer">
+        <div className="shot">
+          <img key={`${sub}-${gi}`} src={photo(g[0])} alt={g[1]} />
+          <button className="nav l" onClick={() => show(gi - 1)} aria-label="Previous image"><Icon d="M15 5l-7 7 7 7" /></button>
+          <button className="nav r" onClick={() => show(gi + 1)} aria-label="Next image"><Icon d="M9 5l7 7-7 7" /></button>
+          <div className="count">{gi + 1} / {L.length}</div>
+          <div className="cap"><h4><small>{item.tab}</small>{g[1]}</h4><p>{g[2]}</p></div>
         </div>
-      </section>
-
-      {/* GALLERY */}
-      <section className={`view${on('gallery')}`} aria-label="Gallery">
-        <div className="grid">
-          {GALLERY.map((g, i) => (
-            <button key={g.src} type="button" style={{ ['--i' as string]: i }} aria-label={`Open ${g.caption}`} onClick={() => setPhoto(i)}>
-              <Media src={g.src} alt={g.caption} />
+        <div className="strip">
+          {L.map((x, k) => (
+            <button key={k} className={k === gi ? 'on' : ''} onClick={() => show(k)}>
+              <div className="tb" style={{ backgroundImage: `url(${photo(x[0])})` }} />
+              <span>{x[1]}</span>
             </button>
           ))}
         </div>
-        {photo !== null && (
-          <div className="modal" role="dialog" aria-label={GALLERY[photo].caption}>
-            <Media key={photo} src={GALLERY[photo].src} alt={GALLERY[photo].caption} className="contain" />
-            <div className="dock">
-              <div className="seg">
-                <button type="button" aria-label="Previous image" onClick={() => setPhoto(wrap(photo - 1, GALLERY.length))}><Icon d={PREV} /></button>
-                <span className="counter">{photo + 1} / {GALLERY.length} · {GALLERY[photo].caption}</span>
-                <button type="button" aria-label="Next image" onClick={() => setPhoto(wrap(photo + 1, GALLERY.length))}><Icon d={NEXT} /></button>
-                <button type="button" aria-pressed onClick={() => setPhoto(null)}>Close</button>
+      </div>
+    )
+  }
+  if (id === 'brochure')
+    body = brochureMissing ? (
+      <div className="frame"><div className="pending"><span>BROCHURE PENDING</span><code>{MEDIA.brochure}</code></div></div>
+    ) : (
+      <>
+        <div className="frame"><iframe className="doc" src={MEDIA.brochure} title="Project brochure" /></div>
+        <div className="actions"><a className="btn gold" href={MEDIA.brochure} download>Download brochure <Arrow /></a></div>
+      </>
+    )
+
+  return (
+    <>
+      {splash && (
+        <button type="button" className="splash" aria-label="Enter" onClick={() => setSplash(false)}>
+          <img src={PROJECT.splashLogo} alt="Hiranandani Sands Alibaug" />
+          <b>AZURE SUITES</b>
+          <small>SANDS ALIBAUG</small>
+        </button>
+      )}
+
+      <header>
+        <div><img className="logo" src={PROJECT.logo} alt="Hiranandani Communities" /></div>
+        <div className="brand"><b>AZURE SUITES</b><small>SANDS ALIBAUG</small></div>
+        <div className="head-r">
+          <div className="crumb">{d.items.length > 1 ? <>{d.title} <em>/</em> {item.tab}</> : d.title}</div>
+          <button className="cta" onClick={() => setPano(true)}>360°</button>
+          <button className="cta" onClick={() => go(suitesAt)}>Explore Suites</button>
+        </div>
+      </header>
+
+      <div className="layout">
+        <aside id="left" className={menu ? '' : 'hidden'}>
+          <div className="label">DISCOVER</div>
+          {SECTIONS.map((x, i) => (
+            <button key={x.id} className={`menu${section === i ? ' active' : ''}`} onClick={() => go(i)}>
+              <Icon d={x.icon} /><span className="name">{x.title}</span>
+            </button>
+          ))}
+          <div className="side-note">{PROJECT.note}</div>
+        </aside>
+        <main>
+          <div className={`bg${bg.front === 'a' ? ' on' : ''}`} style={{ backgroundImage: bg.a ? `url(${bg.a})` : undefined }} />
+          <div className={`bg${bg.front === 'b' ? ' on' : ''}`} style={{ backgroundImage: bg.b ? `url(${bg.b})` : undefined }} />
+          <div className="veil" />
+          {id === 'info' ? (
+            <ProjectInfo legacy={sub === 1} setLegacy={(v) => select(v ? 1 : 0)} />
+          ) : (
+            <div className="scroller" key={`${section}-${sub}`}>
+              <div className={`screen${wide ? ' wide' : ''}`}>
+                <div className="eyebrow">{d.title}</div>
+                {id === 'arrival' ? <h1>Azure <i>Suites</i></h1> : <h2>{item.title}</h2>}
+                {d.items.length > 1 && (
+                  <div className="subtabs">
+                    {d.items.map((x, i) => (
+                      <button key={x.tab} className={`subtab${sub === i ? ' on' : ''}`} onClick={() => select(i)}>{x.tab}</button>
+                    ))}
+                  </div>
+                )}
+                {item.text && !(id === 'suites' && sub === 0) && <p className="lead">{item.text}</p>}
+                {body}
+                <p className="note">ILLUSTRATIVE PROTOTYPE · PROJECT CONTENT SUBJECT TO APPROVAL</p>
               </div>
             </div>
-          </div>
-        )}
-      </section>
-
-      {/* WALKTHROUGH FILM */}
-      {film && (
-        <div className="modal film" role="dialog" aria-label="Walkthrough">
-          {filmMissing ? (
-            <div className="contain pending"><span>VIDEO PENDING</span><code>{MEDIA.walkthrough}</code></div>
-          ) : (
-            <video ref={vid} className="contain" src={MEDIA.walkthrough} controls autoPlay playsInline onError={() => setFilmMissing(true)} />
           )}
-          <div className="dock">
-            <div className="seg">
-              <button type="button" aria-pressed onClick={closeFilm}>Close</button>
-            </div>
-          </div>
+        </main>
+      </div>
+
+      <footer>
+        <div className="progress" style={{ width: `${((section + (sub + 1) / d.items.length) / N) * 100}%` }} />
+        <div className="f-l">
+          <button className="fb" onClick={() => setMenu(!menu)} aria-label="Toggle menu"><Icon d="M4 7h16M4 12h16M4 17h10" /><span>Menu</span></button>
+          <button className="fb" onClick={() => go(0)} aria-label="Home"><Icon d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5" /><span>Home</span></button>
+          <span className="f-title">AZURE SUITES</span>
+        </div>
+        <div className="dots">
+          {SECTIONS.map((x, i) => <button key={x.id} className={`dot${section === i ? ' on' : ''}`} onClick={() => go(i)} aria-label={x.title} />)}
+        </div>
+        <div className="f-r">
+          <button className="fb" onClick={() => step(-1)} aria-label="Previous section"><Icon d="M15 5l-7 7 7 7" /></button>
+          <button className="fb" onClick={() => step(1)} aria-label="Next section"><Icon d="M9 5l7 7-7 7" /></button>
+          <button className="fb" onClick={cinema} aria-label="Cinema mode"><Icon d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></button>
+        </div>
+      </footer>
+
+      {film && (
+        <div className="overlay" role="dialog" aria-label="Walkthrough">
+          <iframe src={MEDIA.walkthrough} title="Project walkthrough" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />
+          <button className="btn close" onClick={() => setFilm(false)}>Close</button>
         </div>
       )}
-    </div>
+      {pano && (
+        <div className="overlay" role="dialog" aria-label="360° view">
+          <Pano src={MEDIA.pano} />
+          <span className="pano-hint">Drag to look around</span>
+          <button className="btn close" onClick={() => setPano(false)}>Close</button>
+        </div>
+      )}
+    </>
   )
 }
