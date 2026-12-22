@@ -13,7 +13,6 @@ export const PROJECT = {
 }
 
 export const MEDIA = {
-  elevation: '/media/elevation-front.jpg', // 959×1600, floor overlay is drawn to this size
   locationVideo: '/media/location.mp4',    // input drive: Hiranandani Sands MAP (2).mp4
   pano: '/media/360.jpg',                  // demo equirectangular image (Poly Haven, CC0)
   brochure: '/media/brochure.pdf',         // input drive: Hiranandani Sands Brochure Plots Sector Final.pdf
@@ -27,7 +26,9 @@ export const PHOTOS = ['exterior', 'night', 'living', 'bedroom', 'kitchen', 'poo
 export type Photo = (typeof PHOTOS)[number]
 export const photo = (k: Photo) => `/media/photos/${k}.jpg`
 
-export type SectionId = 'arrival' | 'destination' | 'community' | 'suites' | 'amenities' | 'gallery' | 'info' | 'brochure'
+export type SectionId = 'arrival' | 'destination' | 'suites' | 'amenities' | 'brochure' | 'gallery' | 'info'
+// Gallery and Project Info sit in the right-hand rail; every other section in the left one.
+export const RIGHT_RAIL: SectionId[] = ['gallery', 'info']
 export type Item = { tab: string; title: string; text: string; bg: Photo; place?: string }
 export type Section = { id: SectionId; title: string; icon: string; items: Item[] }
 
@@ -43,16 +44,8 @@ export const SECTIONS: Section[] = [
     { tab: 'Landmarks', title: 'Nagaon Beach', text: 'The surrounding coastline, beaches and leisure destinations.', bg: 'coast', place: 'Nagaon Beach' },
     { tab: 'Mumbai Connection', title: 'Gateway of India', text: 'Passenger ferry connection from South Mumbai.', bg: 'coast', place: 'Gateway of India' },
   ] },
-  { id: 'community', title: 'Community', icon: 'M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c.6-3 2.6-5 5-5s4.4 2 5 5M11 20c.6-3 2.6-5 5-5s4.4 2 5 5', items: [
-    { tab: 'Master Plan', title: 'A larger vision', text: 'Discover how Azure Bay sits within the wider Hiranandani Sands, Alibaug community.', bg: 'garden' },
-    { tab: 'Parcel Location', title: 'Azure Bay', text: 'A distinctive address within the larger community.', bg: 'exterior' },
-    { tab: 'Community Lifestyle', title: 'Beyond your residence', text: 'Landscaped streets, open spaces and shared amenities for a considered community lifestyle.', bg: 'garden' },
-  ] },
   { id: 'suites', title: 'Suite Explorer', icon: 'M4 4h16v16H4zM4 12h9V4M13 12v8', items: [
-    { tab: 'Elevation', title: 'Choose your floor', text: 'Hover over the tower and click a floor to open its plan.', bg: 'exterior' },
-    { tab: 'Floor Plan', title: 'Explore the floor', text: 'Click a suite to open its plan.', bg: 'exterior' },
-    { tab: 'Unit Plan', title: 'Your private retreat', text: 'Click any room to see how it lives.', bg: 'living' },
-    { tab: 'View from Suite', title: 'A coastal perspective', text: 'Illustrative view from a suite.', bg: 'coast' },
+    { tab: 'Floor Plans', title: 'Explore the floor', text: '', bg: 'exterior' },
   ] },
   { id: 'amenities', title: 'Amenities', icon: 'M3 15c2 0 2-1.5 4.5-1.5S9.5 15 12 15s2.5-1.5 4.5-1.5S19 15 21 15M3 19c2 0 2-1.5 4.5-1.5S9.5 19 12 19s2.5-1.5 4.5-1.5S19 19 21 19M8 12V5a2 2 0 014 0M14 12V5a2 2 0 014 0', items: [
     { tab: 'Swimming Pool', title: 'Resort-inspired relaxation', text: 'A refreshing retreat for residents.', bg: 'pool' },
@@ -62,6 +55,9 @@ export const SECTIONS: Section[] = [
     { tab: 'Landscape', title: 'Reconnect with nature', text: 'Landscaped spaces for leisurely moments.', bg: 'garden' },
     { tab: 'Residents Lounge', title: 'Spaces to connect', text: 'Elegant social and relaxation spaces.', bg: 'living' },
   ] },
+  { id: 'brochure', title: 'Brochure', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', items: [
+    { tab: 'Brochure', title: 'Project brochure', text: 'Browse or download the Azure Bay brochure.', bg: 'exterior' },
+  ] },
   { id: 'gallery', title: 'Gallery', icon: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 10.8a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6', items: [
     { tab: 'Exterior', title: 'Exterior collection', text: '', bg: 'exterior' },
     { tab: 'Interior', title: 'Interior collection', text: '', bg: 'living' },
@@ -69,9 +65,6 @@ export const SECTIONS: Section[] = [
   { id: 'info', title: 'Project Info', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', items: [
     { tab: 'Project Overview', title: 'Project Overview', text: '', bg: 'exterior' },
     { tab: 'The Legacy', title: 'The Hiranandani Legacy', text: '', bg: 'exterior' },
-  ] },
-  { id: 'brochure', title: 'Brochure', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', items: [
-    { tab: 'Brochure', title: 'Project brochure', text: 'Browse or download the Azure Bay brochure.', bg: 'exterior' },
   ] },
 ]
 
@@ -91,18 +84,19 @@ export const GALLERY: [Photo, string, string][][] = [
    ['living', 'Residents Lounge', 'Elegant social spaces to meet, relax and unwind.']],
 ]
 
-export const FLOORS = 31
-export const SUITES = ['A', 'B', 'C', 'D'] as const
-
-export type RoomId = 'living' | 'dining' | 'bedroom' | 'kitchen' | 'bath' | 'balcony'
-export const ROOMS: Record<RoomId, { name: string; ph: Photo; t: string }> = {
-  living: { name: 'Living Room', ph: 'living', t: 'A curated lounge with sofa seating, media console and ambient lighting, opening onto the balcony.' },
-  dining: { name: 'Dining', ph: 'kitchen', t: 'An intimate dining setting beside the living area, ideal for relaxed meals.' },
-  bedroom: { name: 'Bedroom', ph: 'bedroom', t: 'King-size bed, upholstered headboard, wardrobes and bedside furniture.' },
-  kitchen: { name: 'Kitchenette', ph: 'kitchen', t: 'Modular cabinets with refrigerator, microwave and induction hob.' },
-  bath: { name: 'Bathroom', ph: 'bath', t: 'Premium sanitaryware, vanity and a glass shower enclosure.' },
-  balcony: { name: 'Balcony', ph: 'coast', t: 'A private outdoor deck with open coastal views.' },
-}
+// Suite Explorer. Plans are drawn in a 970×545 space; marker positions use the same space, so a real plan
+// image of that shape (drop it in public/media/floors/ and set img) lines up with them.
+export const PLAN_W = 970, PLAN_H = 545
+export type FloorPlanId = 'typical' | 'refuge'
+export const FLOOR_PLANS: { id: FloorPlanId; name: string; label: string; img: string }[] = [
+  { id: 'typical', name: 'Typical floor', label: 'TYPICAL FLOOR', img: '' }, // pending: /media/floors/typical.jpg
+  { id: 'refuge', name: 'Refuge floor', label: 'REFUGE FLOOR', img: '' },    // pending: /media/floors/refuge.jpg, suite list [TBC]
+]
+const row = (nos: number[], xs: number[], y: number) => nos.map((n, i) => ({ no: String(n).padStart(2, '0'), x: xs[i], y }))
+export const SUITE_WINGS = [
+  { name: 'Upper wing', suites: row([1, 2, 3, 4, 5, 6, 7, 8, 9], [113, 215, 305, 397, 487, 579, 671, 762, 866], 205) },
+  { name: 'Lower wing', suites: row([10, 11, 12, 13, 14, 15], [104, 200, 294, 680, 776, 874], 342) },
+]
 
 // Project Info: same layout as Hiranandani Sands Alibaug. Overview copy is pending client input.
 export const INFO = {
@@ -125,5 +119,3 @@ export const LEGACY = {
   serving: 'Powai, Panvel, Chennai, Thane, Gandhinagar, Khandala',
 }
 
-// "1st", "2nd", "3rd", "11th", "21st" …
-export const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th')

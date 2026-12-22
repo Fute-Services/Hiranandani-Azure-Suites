@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Flipbook from './Flipbook'
-import { FLOORS, GALLERY, INFO, LEGACY, MEDIA, PROJECT, ROOMS, SECTIONS, SUITES, ord, photo, type RoomId } from '@/lib/data'
+import SuiteExplorer from './SuiteExplorer'
+import { GALLERY, INFO, LEGACY, MEDIA, PROJECT, RIGHT_RAIL, SECTIONS, photo } from '@/lib/data'
 
 /* Port of the "Azure Suites - Sands Alibaug (polished)" prototype: header, left menu, stage with a
    cross-fading background, footer with section dots. Adds the client list: walkthrough, location film,
@@ -37,117 +38,6 @@ function Pano({ src }: { src: string }) {
     return () => { cancelAnimationFrame(raf); d.removeEventListener('pointerdown', down); d.removeEventListener('pointermove', move); d.removeEventListener('pointerup', up) }
   }, [])
   return <div ref={el} className="pano" role="img" aria-label="360° view, drag to look around" style={{ backgroundImage: `url("${src}")` }} />
-}
-
-/* Front elevation with one clickable band per floor (drawn in the image's 959×1600 space). */
-const FL_TOP = 297, FL_BOT = 1365
-function Elevation({ floor, onPick }: { floor: number; onPick: (f: number) => void }) {
-  const [hov, setHov] = useState(0)
-  const h = (FL_BOT - FL_TOP) / FLOORS
-  return (
-    <div className="canvas bleed full tall elev-on">
-      <div className="hint"><small>SELECT A FLOOR</small><span>{hov ? `${ord(hov)} Floor` : floor ? `${ord(floor)} Floor selected` : 'Hover a floor'}</span></div>
-      <div className="elevs one">
-        <figure className="epane">
-          <div className="ebox">
-            <img src={MEDIA.elevation} alt="Front Elevation" />
-            <svg viewBox="0 0 959 1600" preserveAspectRatio="xMidYMid meet">
-              {Array.from({ length: FLOORS }, (_, k) => k + 1).map((f) => {
-                const y = FL_BOT - f * h
-                return (
-                  <g key={f} className={`fl${floor === f ? ' sel' : ''}${hov === f ? ' hv' : ''}`} onClick={() => onPick(f)} onMouseEnter={() => setHov(f)} onMouseLeave={() => setHov(0)}>
-                    <rect className="hit" x={236} y={y} width={542} height={h} />
-                    <g className="tag" transform={`translate(790,${y + h / 2})`}>
-                      <rect x={0} y={-26} width={200} height={52} rx={26} />
-                      <text x={100} y={10} textAnchor="middle">{ord(f).toUpperCase()} FLOOR</text>
-                    </g>
-                  </g>
-                )
-              })}
-            </svg>
-          </div>
-          <figcaption>Front Elevation</figcaption>
-        </figure>
-      </div>
-    </div>
-  )
-}
-
-const SUITE_POS: Record<(typeof SUITES)[number], [number, number]> = { A: [30, 30], B: [330, 30], C: [30, 215], D: [330, 215] }
-function FloorPlan({ unit, open }: { unit: string | null; open: (u: string) => void }) {
-  return (
-    <svg className="fplan" viewBox="0 0 600 380">
-      <rect x="20" y="20" width="560" height="340" fill="#efe7d8" stroke="#0c2128" strokeWidth="5" />
-      <rect x="270" y="20" width="60" height="340" fill="#e2d8c5" /><rect x="20" y="175" width="560" height="30" fill="#e2d8c5" />
-      <rect x="278" y="160" width="44" height="60" fill="#cfc3ab" stroke="#0c2128" strokeWidth="1.5" />
-      <text x="300" y="194" textAnchor="middle" fontSize="9" letterSpacing="2" fill="#0c2128">LIFT</text>
-      {SUITES.map((u) => {
-        const [x, y] = SUITE_POS[u]
-        return (
-          <g key={u} className={`st${unit === u ? ' sel' : ''}`} onClick={() => open(u)}>
-            <rect x={x} y={y} width="240" height="135" stroke="#0c2128" strokeWidth="2" />
-            <text x={x + 120} y={y + 66} textAnchor="middle" fontSize="22" fontFamily="var(--serif)">Suite {u}</text>
-            <text x={x + 120} y={y + 88} textAnchor="middle" fontSize="9" letterSpacing="3">VIEW PLAN →</text>
-          </g>
-        )
-      })}
-      <text x="300" y="372" textAnchor="middle" fontSize="9" letterSpacing="3" fill="#0c2128" opacity=".6">COMMON CORRIDOR · LIFT CORE</text>
-    </svg>
-  )
-}
-
-const ROOM_SHAPES: [RoomId, React.ReactNode, number, number][] = [
-  ['bedroom', <rect key="s" x="15" y="15" width="175" height="145" />, 102, 92],
-  ['dining', <rect key="s" x="190" y="15" width="135" height="145" />, 257, 92],
-  ['bath', <rect key="s" x="325" y="15" width="110" height="100" />, 380, 70],
-  ['kitchen', <rect key="s" x="15" y="160" width="125" height="120" />, 77, 224],
-  ['living', <polygon key="s" points="140,160 325,160 325,115 435,115 435,280 140,280" />, 300, 230],
-  ['balcony', <rect key="s" x="15" y="280" width="420" height="30" />, 225, 300],
-]
-function UnitPlan({ room, pick }: { room: RoomId; pick: (r: RoomId) => void }) {
-  return (
-    <svg className="uplan" viewBox="0 0 450 320">
-      <g className="rooms">
-        {ROOM_SHAPES.map(([k, shape, tx, ty]) => (
-          <g key={k} className={`rm${room === k ? ' sel' : ''}`} onClick={() => pick(k)}>
-            {shape}
-            <text x={tx} y={ty} textAnchor="middle">{ROOMS[k].name.toUpperCase()}</text>
-          </g>
-        ))}
-      </g>
-      <path d="M15 15h420v265H15z M190 15v145H15 M140 160v120 M325 15v100h110" fill="none" stroke="#0c2128" strokeWidth="5" pointerEvents="none" />
-      <path d="M190 160h135" stroke="#0c2128" strokeWidth="1" strokeDasharray="4 4" pointerEvents="none" />
-      <rect x="15" y="280" width="420" height="30" fill="none" stroke="#0c2128" strokeWidth="1.5" pointerEvents="none" />
-    </svg>
-  )
-}
-
-function MasterPlan({ explore }: { explore: () => void }) {
-  return (
-    <>
-      <div className="frame"><div className="plan" style={{ padding: 0 }}><svg viewBox="0 0 600 340">
-        <defs><pattern id="tr" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.4" fill="#8aa180" /></pattern></defs>
-        <rect width="600" height="340" fill="#a9b99c" />
-        <path d="M0 0h104q-46 170 24 340H0Z" fill="#7fb0bd" /><path d="M0 0h88q-38 170 20 340H0Z" fill="#6aa0ae" />
-        <text x="34" y="175" fill="#f6f2e9" fontSize="11" letterSpacing="4" transform="rotate(-90 34 175)" textAnchor="middle">ARABIAN SEA</text>
-        <path d="M168 0v340M136 168h464" stroke="#efe7d6" strokeWidth="18" />
-        <path d="M168 0v340M136 168h464" stroke="#d9cdb3" strokeWidth="1" strokeDasharray="6 6" />
-        <g fill="url(#tr)"><rect x="196" y="22" width="150" height="122" /><rect x="380" y="22" width="196" height="122" /></g>
-        <g fill="#e2d6bf" opacity=".9"><rect x="206" y="32" width="56" height="44" /><rect x="276" y="32" width="56" height="44" /><rect x="392" y="32" width="70" height="44" /><rect x="476" y="32" width="88" height="44" /></g>
-        <g className="parcel" onClick={explore}>
-          <rect x="196" y="194" width="380" height="124" fill="#c9b28a" stroke="#fff" strokeWidth="3" />
-          <rect x="196" y="194" width="380" height="124" fill="none" stroke="#0c2128" strokeWidth="1" strokeDasharray="4 4" opacity=".4" />
-          <text x="386" y="252" textAnchor="middle" fill="#0c2128" fontSize="24" fontFamily="var(--serif)">Azure Bay</text>
-          <text x="386" y="276" textAnchor="middle" fill="#0c2128" fontSize="10" letterSpacing="3">EXPLORE SUITES →</text>
-        </g>
-        <circle cx="572" cy="164" r="12" fill="#efe7d6" stroke="#0c2128" strokeWidth="1" /><path d="M572 154l4 11h-8z" fill="#0c2128" />
-      </svg></div></div>
-      <div className="legend">
-        <span><i style={{ background: '#c9b28a' }} />Azure Bay</span><span><i style={{ background: '#8aa180' }} />Landscape</span>
-        <span><i style={{ background: '#e2d6bf' }} />Other parcels</span><span><i style={{ background: '#7fb0bd' }} />Waterfront</span>
-      </div>
-    </>
-  )
 }
 
 /* Project Info and Legacy, the cream layout of Hiranandani Sands Alibaug. */
@@ -206,9 +96,6 @@ export default function Interface() {
   const [section, setSection] = useState(0)
   const [sub, setSub] = useState(0)
   const [gi, setGi] = useState(0)
-  const [floor, setFloor] = useState(0)
-  const [unit, setUnit] = useState<string | null>(null)
-  const [room, setRoom] = useState<RoomId>('living')
   const [menu, setMenu] = useState(true)
   const [film, setFilm] = useState(false)
   const [pano, setPano] = useState(false)
@@ -223,8 +110,8 @@ export default function Interface() {
   const select = (i: number) => { setSub(i); setGi(0) }
   const step = (k: number) => go(wrap(section + k, N))
 
-  // Background follows the gallery image, the selected room, or the item's photo; two layers cross-fade.
-  const bgUrl = photo(id === 'gallery' ? GALLERY[sub][gi][0] : id === 'suites' && sub === 2 ? ROOMS[room].ph : item.bg)
+  // Background follows the gallery image or the item's photo; two layers cross-fade.
+  const bgUrl = photo(id === 'gallery' ? GALLERY[sub][gi][0] : item.bg)
   useEffect(() => {
     setBg((p) => (p[p.front] === bgUrl ? p : p.front === 'a' ? { ...p, b: bgUrl, front: 'b' } : { ...p, a: bgUrl, front: 'a' }))
   }, [bgUrl])
@@ -254,10 +141,15 @@ export default function Interface() {
     if (menu && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {})
     else if (!menu && document.fullscreenElement) document.exitFullscreen?.()
   }
-  const chooseFloor = (f: number) => { setFloor(f); setSub(1) }
-  const chooseUnit = (u: string) => { setUnit(u); setRoom('living'); setSub(2) }
-  const f = floor || 1
-  const wide = id === 'gallery' || id === 'brochure' || (id === 'suites' && sub < 3)
+  const wide = id === 'gallery' || id === 'brochure' || id === 'suites'
+  const rail = (side: 'left' | 'right') => SECTIONS.map((x, i) => ({ x, i })).filter(({ x }) => RIGHT_RAIL.includes(x.id) === (side === 'right'))
+  const railItem = ({ x, i }: { x: (typeof SECTIONS)[number]; i: number }) => (
+    <button key={x.id} className={`menu${section === i ? ' active' : ''}`} onClick={() => go(i)} aria-current={section === i ? 'page' : undefined}>
+      <span className="ic"><Icon d={x.icon} /></span><span className="name">{x.title}</span>
+    </button>
+  )
+  // Top-right action of a screen: download on Brochure, back to the start on Suite Explorer.
+  let corner: React.ReactNode = null
 
   let body: React.ReactNode = null
   if (id === 'arrival')
@@ -280,38 +172,9 @@ export default function Interface() {
         <div className="map-cap"><span>Location film</span><b>Hiranandani Sands, Alibaug</b></div>
       </div>
     )
-  if (id === 'community' && sub < 2)
-    body = (
-      <>
-        <MasterPlan explore={() => go(suitesAt)} />
-        <div className="actions"><button className="btn gold" onClick={() => go(suitesAt)}>Explore suites <Arrow /></button></div>
-      </>
-    )
-  if (id === 'suites' && sub === 0) body = <Elevation floor={floor} onPick={chooseFloor} />
-  if (id === 'suites' && sub === 1)
-    body = (
-      <>
-        <div className="canvas full"><FloorPlan unit={unit} open={chooseUnit} /></div>
-        <div className="actions"><button className="btn" onClick={() => select(0)}>← Back to elevation</button><span className="tagline">{ord(f)} Floor · click a suite to open its plan</span></div>
-      </>
-    )
-  if (id === 'suites' && sub === 2) {
-    const R = ROOMS[room]
-    body = (
-      <div className="split room">
-        <div className="canvas"><UnitPlan room={room} pick={setRoom} /></div>
-        <div className="info">
-          <span className="k">{ord(f)} Floor · Suite {unit ?? 'A'}</span>
-          <h4>{R.name}</h4>
-          <div className="pic"><img key={room} src={photo(R.ph)} alt={R.name} /></div>
-          <p>{R.t}</p>
-          <div className="back">
-            <button className="btn" onClick={() => select(1)}>← Floor plan</button>
-            <button className="btn gold" onClick={() => go(at('amenities'))}>Amenities <Arrow /></button>
-          </div>
-        </div>
-      </div>
-    )
+  if (id === 'suites') {
+    body = <SuiteExplorer />
+    corner = <button className="btn corner" onClick={() => go(0)}><Icon d="M15 5l-7 7 7 7" size={14} />Back to Azure Bay</button>
   }
   if (id === 'gallery') {
     const L = GALLERY[sub], g = L[gi]
@@ -340,11 +203,10 @@ export default function Interface() {
     body = brochureMissing ? (
       <div className="frame"><div className="pending"><span>BROCHURE PENDING</span><code>{MEDIA.brochure}</code></div></div>
     ) : (
-      <>
-        <Flipbook pages={MEDIA.brochurePages} />
-        <div className="actions"><a className="btn gold" href={MEDIA.brochure} download>Download brochure <Arrow /></a></div>
-      </>
+      <Flipbook pages={MEDIA.brochurePages} />
     )
+  if (id === 'brochure' && !brochureMissing)
+    corner = <a className="btn gold corner" href={MEDIA.brochure} download>Download brochure <Icon d="M12 4v11M7 10l5 5 5-5M5 20h14" size={14} /></a>
 
   return (
     <>
@@ -364,20 +226,12 @@ export default function Interface() {
 
       <div className={`layout${menu ? ' with-menu' : ''}`}>
         <div id="left" className={`rail${menu ? '' : ' hidden'}`}>
-          <nav className="rcap" aria-label="Sections">
-            {SECTIONS.map((x, i) => (
-              <button key={x.id} className={`menu${section === i ? ' active' : ''}`} onClick={() => go(i)} aria-current={section === i ? 'page' : undefined}>
-                <span className="ic"><Icon d={x.icon} /></span><span className="name">{x.title}</span>
-              </button>
-            ))}
-          </nav>
+          <nav className="rcap" aria-label="Sections">{rail('left').map(railItem)}</nav>
           <button className="round" onClick={() => step(-1)} aria-label="Previous section"><Icon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></button>
         </div>
         <div id="right" className={`rail${menu ? '' : ' hidden'}`}>
-          <nav className="rcap" aria-label="Quick actions">
-            <button className={`menu${id === 'suites' ? ' active' : ''}`} onClick={() => go(suitesAt)}>
-              <span className="ic"><Icon d="M4 4h16v16H4zM4 12h9V4M13 12v8" /></span><span className="name">Explore Suites</span>
-            </button>
+          <nav className="rcap" aria-label="More">
+            {rail('right').map(railItem)}
             <button className="menu" onClick={() => setFilm(true)}>
               <span className="ic"><Icon d="M3 6h13v12H3zM16 10l5-3v10l-5-3" /></span><span className="name">Walkthrough</span>
             </button>
@@ -393,6 +247,7 @@ export default function Interface() {
           ) : (
             <div className="scroller" key={`${section}-${sub}`}>
               <div className={`screen${wide ? ' wide' : ''}`}>
+                {corner}
                 <div className="eyebrow">{d.title}</div>
                 {id === 'arrival' ? <h1>Azure <i>Bay</i></h1> : <h2>{item.title}</h2>}
                 {d.items.length > 1 && (
@@ -402,7 +257,7 @@ export default function Interface() {
                     ))}
                   </div>
                 )}
-                {item.text && !(id === 'suites' && sub === 0) && <p className="lead">{item.text}</p>}
+                {item.text && <p className="lead">{item.text}</p>}
                 {body}
                 <p className="note">ILLUSTRATIVE PROTOTYPE · PROJECT CONTENT SUBJECT TO APPROVAL</p>
               </div>
