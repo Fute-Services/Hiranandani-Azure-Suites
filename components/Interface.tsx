@@ -137,13 +137,13 @@ function MasterPlan({ explore }: { explore: () => void }) {
         <g className="parcel" onClick={explore}>
           <rect x="196" y="194" width="380" height="124" fill="#c9b28a" stroke="#fff" strokeWidth="3" />
           <rect x="196" y="194" width="380" height="124" fill="none" stroke="#0c2128" strokeWidth="1" strokeDasharray="4 4" opacity=".4" />
-          <text x="386" y="252" textAnchor="middle" fill="#0c2128" fontSize="24" fontFamily="var(--serif)">Azure Suites</text>
+          <text x="386" y="252" textAnchor="middle" fill="#0c2128" fontSize="24" fontFamily="var(--serif)">Azure Bay</text>
           <text x="386" y="276" textAnchor="middle" fill="#0c2128" fontSize="10" letterSpacing="3">EXPLORE SUITES →</text>
         </g>
         <circle cx="572" cy="164" r="12" fill="#efe7d6" stroke="#0c2128" strokeWidth="1" /><path d="M572 154l4 11h-8z" fill="#0c2128" />
       </svg></div></div>
       <div className="legend">
-        <span><i style={{ background: '#c9b28a' }} />Azure Suites</span><span><i style={{ background: '#8aa180' }} />Landscape</span>
+        <span><i style={{ background: '#c9b28a' }} />Azure Bay</span><span><i style={{ background: '#8aa180' }} />Landscape</span>
         <span><i style={{ background: '#e2d6bf' }} />Other parcels</span><span><i style={{ background: '#7fb0bd' }} />Waterfront</span>
       </div>
     </>
@@ -173,7 +173,7 @@ function ProjectInfo({ legacy, setLegacy }: { legacy: boolean; setLegacy: (v: bo
             <img className="info-line" src="/media/info/gold-line.png" alt="" />
           </div>
         </div>
-        <div className="info-img"><img src={photo('exterior')} alt="Azure Suites" /></div>
+        <div className="info-img"><img src={photo('exterior')} alt="Azure Bay" /></div>
       </div>
     )
   return (
@@ -263,7 +263,7 @@ export default function Interface() {
   if (id === 'arrival')
     body = (
       <div className="actions">
-        <button className="btn gold" onClick={() => go(1)}>Discover Azure Suites <Arrow /></button>
+        <button className="btn gold" onClick={() => go(1)}>Discover Azure Bay <Arrow /></button>
         <button className="btn" onClick={() => go(suitesAt)}>Choose your floor</button>
         <button className="btn" onClick={() => setFilm(true)}>Watch walkthrough</button>
       </div>
@@ -351,14 +351,14 @@ export default function Interface() {
       {splash && (
         <button type="button" className="splash" aria-label="Enter" onClick={() => setSplash(false)}>
           <img src={PROJECT.splashLogo} alt="Hiranandani Sands Alibaug" />
-          <b>AZURE SUITES</b>
-          <small>SANDS ALIBAUG</small>
+          <b>AZURE BAY</b>
+          <small>HIRANANDANI SANDS, ALIBAUG</small>
         </button>
       )}
 
       <header>
         <div><img className="logo" src={PROJECT.logo} alt="Hiranandani Communities" /></div>
-        <div className="brand"><b>AZURE SUITES</b><small>SANDS ALIBAUG</small></div>
+        <div className="brand"><b>AZURE BAY</b><small>HIRANANDANI SANDS, ALIBAUG</small></div>
         <div className="head-r" />
       </header>
 
@@ -394,7 +394,7 @@ export default function Interface() {
             <div className="scroller" key={`${section}-${sub}`}>
               <div className={`screen${wide ? ' wide' : ''}`}>
                 <div className="eyebrow">{d.title}</div>
-                {id === 'arrival' ? <h1>Azure <i>Suites</i></h1> : <h2>{item.title}</h2>}
+                {id === 'arrival' ? <h1>Azure <i>Bay</i></h1> : <h2>{item.title}</h2>}
                 {d.items.length > 1 && (
                   <div className="subtabs">
                     {d.items.map((x, i) => (
@@ -416,7 +416,7 @@ export default function Interface() {
         <div className="f-l">
           <button className="fb" onClick={() => setMenu(!menu)} aria-label="Toggle menu"><Icon d="M4 7h16M4 12h16M4 17h10" /><span>Menu</span></button>
           <button className="fb" onClick={() => go(0)} aria-label="Home"><Icon d="M4 11l8-6 8 6v8H4zM10 19v-5h4v5" /><span>Home</span></button>
-          <span className="f-title">AZURE SUITES</span>
+          <span className="f-title">AZURE BAY</span>
         </div>
         <div className="dots">
           {SECTIONS.map((x, i) => <button key={x.id} className={`dot${section === i ? ' on' : ''}`} onClick={() => go(i)} aria-label={x.title} />)}

@@ -8,7 +8,7 @@ const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500'], variable:
 const cinzel = Cinzel({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-cinzel' })
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '600'], variable: '--font-outfit' })
 
-export const metadata: Metadata = { title: 'Azure Suites | Sands Alibaug' }
+export const metadata: Metadata = { title: 'Azure Bay | Hiranandani Sands, Alibaug' }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

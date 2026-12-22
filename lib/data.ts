@@ -5,8 +5,8 @@
  */
 
 export const PROJECT = {
-  name: 'Azure Suites',
-  place: 'Sands Alibaug',
+  name: 'Azure Bay',
+  place: 'Hiranandani Sands, Alibaug',
   note: 'Premium furnished serviced apartments at Hiranandani Sands, Alibaug.',
   logo: '/media/logo-light.png',        // input drive hiranandaniLogo.png, grey text made ivory for the dark header
   splashLogo: '/media/sands-alibaug-logo.png', // input drive alibaug.jpeg (Hiranandani_alibaug_logo), background removed
@@ -33,9 +33,9 @@ export type Section = { id: SectionId; title: string; icon: string; items: Item[
 
 export const SECTIONS: Section[] = [
   { id: 'arrival', title: 'Arrival', icon: 'M12 3l7 9-7 9-7-9z', items: [
-    { tab: 'Introduction', title: 'Azure Suites', text: 'The art of effortless coastal living. Premium furnished serviced apartments within Hiranandani Sands, Alibaug.', bg: 'exterior' },
+    { tab: 'Introduction', title: 'Azure Bay', text: 'The art of effortless coastal living. Premium furnished serviced apartments within Hiranandani Sands, Alibaug.', bg: 'exterior' },
   ] },
-  { id: 'destination', title: 'Destination', icon: 'M12 21s-6-5.4-6-11a6 6 0 0112 0c0 5.6-6 11-6 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4', items: [
+  { id: 'destination', title: 'Location', icon: 'M12 21s-6-5.4-6-11a6 6 0 0112 0c0 5.6-6 11-6 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4', items: [
     { tab: 'Location Film', title: 'Hiranandani Sands', text: 'A coastal township in Alibaug, on the Konkan coast of Maharashtra.', bg: 'coast' },
     { tab: 'Location Map', title: 'Discover Alibaug', text: 'A coastal destination on the Konkan coast of Maharashtra.', bg: 'coast', place: 'Alibaug' },
     { tab: 'Sea Connectivity', title: 'Mandwa Jetty', text: 'Regional ferry connectivity linking Alibaug with Mumbai.', bg: 'coast', place: 'Mandwa Jetty' },
@@ -44,8 +44,8 @@ export const SECTIONS: Section[] = [
     { tab: 'Mumbai Connection', title: 'Gateway of India', text: 'Passenger ferry connection from South Mumbai.', bg: 'coast', place: 'Gateway of India' },
   ] },
   { id: 'community', title: 'Community', icon: 'M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c.6-3 2.6-5 5-5s4.4 2 5 5M11 20c.6-3 2.6-5 5-5s4.4 2 5 5', items: [
-    { tab: 'Master Plan', title: 'A larger vision', text: 'Discover how Azure Suites sits within the wider Sands Alibaug community.', bg: 'garden' },
-    { tab: 'Parcel Location', title: 'Azure Suites', text: 'A distinctive address within the larger community.', bg: 'exterior' },
+    { tab: 'Master Plan', title: 'A larger vision', text: 'Discover how Azure Bay sits within the wider Hiranandani Sands, Alibaug community.', bg: 'garden' },
+    { tab: 'Parcel Location', title: 'Azure Bay', text: 'A distinctive address within the larger community.', bg: 'exterior' },
     { tab: 'Community Lifestyle', title: 'Beyond your residence', text: 'Landscaped streets, open spaces and shared amenities for a considered community lifestyle.', bg: 'garden' },
   ] },
   { id: 'suites', title: 'Suite Explorer', icon: 'M4 4h16v16H4zM4 12h9V4M13 12v8', items: [
@@ -71,7 +71,7 @@ export const SECTIONS: Section[] = [
     { tab: 'The Legacy', title: 'The Hiranandani Legacy', text: '', bg: 'exterior' },
   ] },
   { id: 'brochure', title: 'Brochure', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7', items: [
-    { tab: 'Brochure', title: 'Project brochure', text: 'Browse or download the Azure Suites brochure.', bg: 'exterior' },
+    { tab: 'Brochure', title: 'Project brochure', text: 'Browse or download the Azure Bay brochure.', bg: 'exterior' },
   ] },
 ]
 
@@ -108,7 +108,7 @@ export const ROOMS: Record<RoomId, { name: string; ph: Photo; t: string }> = {
 export const INFO = {
   title: 'Project Overview',
   tagline: '[TBC] Tagline',
-  text: 'Azure Suites brings premium furnished serviced apartments to Hiranandani Sands, Alibaug. [TBC] Approved overview copy.',
+  text: 'Azure Bay brings premium furnished serviced apartments to Hiranandani Sands, Alibaug. [TBC] Approved overview copy.',
   sections: [1, 2, 3].map((n) => ({ title: `[TBC] Highlight ${n}`, points: ['[TBC]', '[TBC]', '[TBC]'] })),
 }
 
