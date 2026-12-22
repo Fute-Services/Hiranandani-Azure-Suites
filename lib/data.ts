@@ -107,9 +107,15 @@ export const ROOMS: Record<RoomId, { name: string; ph: Photo; t: string }> = {
 // Project Info: same layout as Hiranandani Sands Alibaug. Overview copy is pending client input.
 export const INFO = {
   title: 'Project Overview',
-  tagline: '[TBC] Tagline',
-  text: 'Azure Suites brings premium furnished serviced apartments to Hiranandani Sands, Alibaug. [TBC] Approved overview copy.',
-  sections: [1, 2, 3].map((n) => ({ title: `[TBC] Highlight ${n}`, points: ['[TBC]', '[TBC]', '[TBC]'] })),
+  // Copy and image identical to Hiranandani Sands Alibaug (project-alibaug.vercel.app/project-info).
+  tagline: 'A Destination Beyond Ordinary',
+  text: 'Hiranandani Sands is a destination-led coastal township that brings together nature, hospitality, recreation and residences to create a unique lifestyle experience in Alibaug.',
+  sections: [
+    { title: 'Nature At Its Core', points: ['3 KM+ Coastline', '100+ Acres Wetlands', '27+ Acres Reserve Forest'] },
+    { title: 'Life By The Water', points: ['Private Jetty', 'Yacht Club', 'Water Sports Arena'] },
+    { title: 'Destination Living', points: ['5-Star Hospitality', 'Retail & Dining Experiences', 'Entertainment & Recreation'] },
+  ],
+  image: '/media/info/overview.webp',
 }
 
 // Group legacy copy, identical to Hiranandani Sands Alibaug.
