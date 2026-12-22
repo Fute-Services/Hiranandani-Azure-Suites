@@ -20,33 +20,36 @@ header{position:relative;z-index:5;height:76px;display:grid;grid-template-column
 .brand{text-align:center;line-height:1}
 .brand b{display:block;font:400 26px/1 var(--serif);letter-spacing:.32em;padding-left:.32em;white-space:nowrap}
 .brand small{display:block;margin-top:6px;font-size:9px;letter-spacing:.55em;color:var(--gold);padding-left:.55em}
-.head-r{justify-self:end;display:flex;align-items:center;gap:22px}
-.crumb{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(246,242,233,.55)}
-.crumb em{font-style:normal;color:var(--gold)}
-.cta{border:1px solid var(--gold);padding:10px 18px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
-.cta:hover{background:var(--gold);color:var(--ink)}
+.head-r{justify-self:end;display:flex;align-items:center}
 
 /* ---------- Layout ---------- */
-.layout{display:flex;height:calc(100dvh - 76px - 58px)}
-aside{background:rgba(10,26,32,.94);overflow-y:auto;overflow-x:hidden;transition:width .45s var(--ease),padding .45s var(--ease),opacity .3s;scrollbar-width:none}
-aside::-webkit-scrollbar{display:none}
-#left{width:196px;flex-shrink:0;border-right:1px solid var(--line);padding:18px 0}
-aside.hidden{width:0!important;padding:0!important;opacity:0;border:0}
-.label{font-size:9px;letter-spacing:.42em;color:var(--gold);padding:6px 24px 16px;white-space:nowrap}
-.menu{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:13px 24px;text-align:left;font-size:12px;letter-spacing:.06em;color:rgba(246,242,233,.66);white-space:nowrap}
-.menu .num{font:400 13px var(--serif);color:rgba(201,178,138,.6);width:16px}
-.menu::before{content:"";position:absolute;left:0;top:50%;width:2px;height:0;background:var(--gold);transform:translateY(-50%);transition:height .35s var(--ease)}
-.menu:hover{color:var(--ivory);background:rgba(246,242,233,.03)}
-.menu.active{color:var(--ivory);background:linear-gradient(90deg,rgba(201,178,138,.14),transparent)}
-.menu.active::before{height:60%}
-.menu.active .num,.menu.active svg{color:var(--gold)}
+.layout{position:relative;display:flex;height:calc(100dvh - 76px - 58px)}
+/* Side rails: smoky glass capsules, bronze active pill, round bronze action buttons. */
+:root{--bronze-1:#c99545;--bronze-2:#8a5a1c;--smoke:rgba(28,30,28,.52)}
+.rail{position:absolute;z-index:4;top:50%;left:22px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;max-height:calc(100% - 24px);transition:opacity .4s var(--ease),transform .45s var(--ease)}
+#right{left:auto;right:22px}
+#left.hidden{opacity:0;pointer-events:none;transform:translate(-30px,-50%)}
+#right.hidden{opacity:0;pointer-events:none;transform:translate(30px,-50%)}
+.rcap{width:72px;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:4px;padding:8px 6px;border-radius:40px;
+  background:var(--smoke);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(12px) saturate(1.1)}
+.rcap::-webkit-scrollbar{display:none}
+.menu{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:9px 2px 10px;border-radius:30px;text-align:center;font-size:10px;line-height:1.2;font-weight:400;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.menu .ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(20,22,20,.55);border:1px solid rgba(255,255,255,.22);color:#fff;transition:all .35s var(--ease)}
+.menu .ic svg{width:18px;height:18px}
+.menu:hover .ic{background:rgba(20,22,20,.75);border-color:rgba(255,255,255,.45)}
+.menu.active{background:linear-gradient(180deg,rgba(201,149,69,.15) 0%,var(--bronze-1) 55%,var(--bronze-2) 100%);box-shadow:0 6px 16px rgba(138,90,28,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.menu.active .ic{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border-color:rgba(255,255,255,.5)}
+.round{flex-shrink:0;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 30%,var(--bronze-1),var(--bronze-2));border:1px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(138,90,28,.5)}
+.round.txt{font-size:11px;letter-spacing:.04em}
+.round:hover{filter:brightness(1.12);transform:scale(1.05)}
+.layout.with-menu .screen{padding-left:calc(96px + 4%);max-width:min(1100px,calc(100% - 110px))}
+.layout.with-menu .screen.wide{padding-right:calc(96px + 2%);max-width:none}
 .subtabs{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:22px;border-bottom:1px solid var(--line);max-width:760px}
 .subtab{position:relative;padding:12px 0;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:rgba(246,242,233,.55)}
 .subtab::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--gold);transition:width .35s var(--ease)}
 .subtab:hover{color:var(--ivory)}
 .subtab.on{color:var(--gold)}.subtab.on::after{width:100%}
 .subtabs+.lead,.subtabs+.meta{margin-top:20px}
-.side-note{margin:26px 24px 0;padding-top:18px;border-top:1px solid var(--line);font-size:10px;line-height:1.8;letter-spacing:.06em;color:rgba(246,242,233,.45);white-space:normal}
 
 /* ---------- Stage ---------- */
 main{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--ocean)}
@@ -219,8 +222,9 @@ footer{position:relative;height:58px;display:grid;grid-template-columns:1fr auto
 @media(max-width:1100px){.explorer{grid-template-columns:1fr}}
 @media(max-width:820px){
   header{padding:0 14px;height:64px}.layout{height:calc(100dvh - 64px - 54px)}
-  .logo{height:32px}.crumb,.cta{display:none}.brand b{font-size:18px}
-  #left{width:62px}#left .name,#left .num,.side-note{display:none}#left .menu{justify-content:center;padding:15px 0}
+  .logo{height:32px}.brand b{font-size:18px}
+  .rcap{width:58px;padding:6px 4px}#left{left:8px}#right{right:8px}.menu .name{display:none}.menu{padding:5px 0}.round{width:40px;height:40px}
+  .layout.with-menu .screen,.layout.with-menu .screen.wide{padding-left:76px;padding-right:76px;max-width:none}
   .screen{padding:36px 22px 56px}.f-title{display:none}.fb span{display:none}.dots{gap:7px}
   footer{height:54px;padding:0 8px}
 }
