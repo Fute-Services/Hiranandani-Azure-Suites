@@ -359,23 +359,31 @@ export default function Interface() {
       <header>
         <div><img className="logo" src={PROJECT.logo} alt="Hiranandani Communities" /></div>
         <div className="brand"><b>AZURE SUITES</b><small>SANDS ALIBAUG</small></div>
-        <div className="head-r">
-          <div className="crumb">{d.items.length > 1 ? <>{d.title} <em>/</em> {item.tab}</> : d.title}</div>
-          <button className="cta" onClick={() => setPano(true)}>360°</button>
-          <button className="cta" onClick={() => go(suitesAt)}>Explore Suites</button>
-        </div>
+        <div className="head-r" />
       </header>
 
-      <div className="layout">
-        <aside id="left" className={menu ? '' : 'hidden'}>
-          <div className="label">DISCOVER</div>
-          {SECTIONS.map((x, i) => (
-            <button key={x.id} className={`menu${section === i ? ' active' : ''}`} onClick={() => go(i)}>
-              <Icon d={x.icon} /><span className="name">{x.title}</span>
+      <div className={`layout${menu ? ' with-menu' : ''}`}>
+        <div id="left" className={`rail${menu ? '' : ' hidden'}`}>
+          <nav className="rcap" aria-label="Sections">
+            {SECTIONS.map((x, i) => (
+              <button key={x.id} className={`menu${section === i ? ' active' : ''}`} onClick={() => go(i)} aria-current={section === i ? 'page' : undefined}>
+                <span className="ic"><Icon d={x.icon} /></span><span className="name">{x.title}</span>
+              </button>
+            ))}
+          </nav>
+          <button className="round" onClick={() => step(-1)} aria-label="Previous section"><Icon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></button>
+        </div>
+        <div id="right" className={`rail${menu ? '' : ' hidden'}`}>
+          <nav className="rcap" aria-label="Quick actions">
+            <button className={`menu${id === 'suites' ? ' active' : ''}`} onClick={() => go(suitesAt)}>
+              <span className="ic"><Icon d="M4 4h16v16H4zM4 12h9V4M13 12v8" /></span><span className="name">Explore Suites</span>
             </button>
-          ))}
-          <div className="side-note">{PROJECT.note}</div>
-        </aside>
+            <button className="menu" onClick={() => setFilm(true)}>
+              <span className="ic"><Icon d="M3 6h13v12H3zM16 10l5-3v10l-5-3" /></span><span className="name">Walkthrough</span>
+            </button>
+          </nav>
+          <button className="round txt" onClick={() => setPano(true)} aria-label="360° view">360°</button>
+        </div>
         <main>
           <div className={`bg${bg.front === 'a' ? ' on' : ''}`} style={{ backgroundImage: bg.a ? `url(${bg.a})` : undefined }} />
           <div className={`bg${bg.front === 'b' ? ' on' : ''}`} style={{ backgroundImage: bg.b ? `url(${bg.b})` : undefined }} />
