@@ -9,7 +9,7 @@ export const PROJECT = {
   place: 'Hiranandani Sands, Alibaug',
   note: 'Premium furnished serviced apartments at Hiranandani Sands, Alibaug.',
   logo: '/media/logo-light.png',        // input drive hiranandaniLogo.png, grey text made ivory for the dark header
-  logoDark: '/media/logo-dark.png',     // same logo in its black and grey, for the pale pages (Location, Project Info)
+  logoDark: '/media/logo-dark.png',     // same logo in its original black and grey, for the pale pages (Location, Project Info)
   splashLogo: '/media/sands-alibaug-logo.png', // input drive alibaug.jpeg (Hiranandani_alibaug_logo), background removed
 }
 

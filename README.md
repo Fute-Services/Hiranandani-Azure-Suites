@@ -18,7 +18,7 @@ Drop files into `public/media/` with these names:
 | File | Used on |
 |---|---|
 | `logo-light.png` | Header logo (input drive `hiranandaniLogo.png`, recoloured for the dark header) |
-| `logo-dark.png` | Header logo on the pale pages (`logo-light.png` recoloured to black and grey) |
+| `logo-dark.png` | Header logo on the pale pages (original black and grey) |
 | `sands-alibaug-logo.png` | Loading screen (input drive `alibaug.jpeg`, background removed) |
 | `elevation-front.jpg` | Suite Explorer elevation (959×1600; floor bands are drawn to this size) |
 | `location.mp4` | Location › Location Film |
