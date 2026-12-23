@@ -141,6 +141,8 @@ export default function Interface() {
     if (menu && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {})
     else if (!menu && document.fullscreenElement) document.exitFullscreen?.()
   }
+  // Pages with a pale background need the dark logo and lettering.
+  const light = id === 'destination' || id === 'info'
   const wide = id === 'gallery' || id === 'brochure' || id === 'suites'
   const rail = (side: 'left' | 'right') => SECTIONS.map((x, i) => ({ x, i })).filter(({ x }) => RIGHT_RAIL.includes(x.id) === (side === 'right'))
   const railItem = ({ x, i }: { x: (typeof SECTIONS)[number]; i: number }) => (
@@ -158,18 +160,6 @@ export default function Interface() {
         <button className="btn gold" onClick={() => go(1)}>Discover Azure Bay <Arrow /></button>
         <button className="btn" onClick={() => go(suitesAt)}>Choose your floor</button>
         <button className="btn" onClick={() => setFilm(true)}>Watch walkthrough</button>
-      </div>
-    )
-  if (id === 'destination')
-    body = item.place ? (
-      <div className="frame">
-        <iframe className="map" loading="lazy" title={`${item.place} map`} src={`https://maps.google.com/maps?q=${encodeURIComponent(item.place + ', Maharashtra, India')}&z=12&output=embed`} />
-        <div className="map-cap"><span>{item.tab}</span><b>{item.place}</b></div>
-      </div>
-    ) : (
-      <div className="frame">
-        <video className="map film-v" src={MEDIA.locationVideo} poster={photo('coast')} preload="metadata" autoPlay muted loop playsInline controls />
-        <div className="map-cap"><span>Location film</span><b>Hiranandani Sands, Alibaug</b></div>
       </div>
     )
   if (id === 'suites') {
@@ -218,10 +208,9 @@ export default function Interface() {
         </button>
       )}
 
-      <header>
-        <div><img className="logo" src={PROJECT.logo} alt="Hiranandani Communities" /></div>
+      <header className={light ? 'light' : undefined}>
+        <img className="logo" src={light ? PROJECT.logoDark : PROJECT.logo} alt="Hiranandani Communities" />
         <div className="brand"><b>AZURE BAY</b><small>HIRANANDANI SANDS, ALIBAUG</small></div>
-        <div className="head-r" />
       </header>
 
       <div className={`layout${menu ? ' with-menu' : ''}`}>
@@ -244,6 +233,11 @@ export default function Interface() {
           <div className="veil" />
           {id === 'info' ? (
             <ProjectInfo legacy={sub === 1} setLegacy={(v) => select(v ? 1 : 0)} />
+          ) : id === 'destination' ? (
+            /* Location: only the map film on a plain light page, as in the Coral Reserve interface. */
+            <div className="loc">
+              <video src={MEDIA.locationVideo} aria-label="Location map film: Hiranandani Sands, Alibaug" preload="auto" autoPlay muted loop playsInline controls />
+            </div>
           ) : (
             <div className="scroller" key={`${section}-${sub}`}>
               <div className={`screen${wide ? ' wide' : ''}`}>

@@ -9,6 +9,7 @@ export const PROJECT = {
   place: 'Hiranandani Sands, Alibaug',
   note: 'Premium furnished serviced apartments at Hiranandani Sands, Alibaug.',
   logo: '/media/logo-light.png',        // input drive hiranandaniLogo.png, grey text made ivory for the dark header
+  logoDark: '/media/logo-dark.png',     // same logo in its black and grey, for the pale pages (Location, Project Info)
   splashLogo: '/media/sands-alibaug-logo.png', // input drive alibaug.jpeg (Hiranandani_alibaug_logo), background removed
 }
 
@@ -29,7 +30,7 @@ export const photo = (k: Photo) => `/media/photos/${k}.jpg`
 export type SectionId = 'arrival' | 'destination' | 'suites' | 'amenities' | 'brochure' | 'gallery' | 'info'
 // Gallery and Project Info sit in the right-hand rail; every other section in the left one.
 export const RIGHT_RAIL: SectionId[] = ['gallery', 'info']
-export type Item = { tab: string; title: string; text: string; bg: Photo; place?: string }
+export type Item = { tab: string; title: string; text: string; bg: Photo }
 export type Section = { id: SectionId; title: string; icon: string; items: Item[] }
 
 export const SECTIONS: Section[] = [
@@ -37,12 +38,7 @@ export const SECTIONS: Section[] = [
     { tab: 'Introduction', title: 'Azure Bay', text: 'The art of effortless coastal living. Premium furnished serviced apartments within Hiranandani Sands, Alibaug.', bg: 'exterior' },
   ] },
   { id: 'destination', title: 'Location', icon: 'M12 21s-6-5.4-6-11a6 6 0 0112 0c0 5.6-6 11-6 11zM12 12.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4', items: [
-    { tab: 'Location Film', title: 'Hiranandani Sands', text: 'A coastal township in Alibaug, on the Konkan coast of Maharashtra.', bg: 'coast' },
-    { tab: 'Location Map', title: 'Discover Alibaug', text: 'A coastal destination on the Konkan coast of Maharashtra.', bg: 'coast', place: 'Alibaug' },
-    { tab: 'Sea Connectivity', title: 'Mandwa Jetty', text: 'Regional ferry connectivity linking Alibaug with Mumbai.', bg: 'coast', place: 'Mandwa Jetty' },
-    { tab: 'Road Connectivity', title: 'Atal Setu', text: 'Road connectivity to Mumbai via Navi Mumbai and the Atal Setu.', bg: 'coast', place: 'Atal Setu' },
-    { tab: 'Landmarks', title: 'Nagaon Beach', text: 'The surrounding coastline, beaches and leisure destinations.', bg: 'coast', place: 'Nagaon Beach' },
-    { tab: 'Mumbai Connection', title: 'Gateway of India', text: 'Passenger ferry connection from South Mumbai.', bg: 'coast', place: 'Gateway of India' },
+    { tab: 'Location Film', title: 'Hiranandani Sands', text: '', bg: 'coast' },
   ] },
   { id: 'suites', title: 'Suite Explorer', icon: 'M4 4h16v16H4zM4 12h9V4M13 12v8', items: [
     { tab: 'Floor Plans', title: 'Explore the floor', text: '', bg: 'exterior' },
