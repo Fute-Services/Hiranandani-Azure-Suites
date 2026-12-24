@@ -7,9 +7,9 @@ const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['400', '500'
 const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-jost' })
 const cinzel = Cinzel({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-cinzel' })
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '600'], variable: '--font-outfit' })
-// Header lockup, as on Hiranandani Sands.
+// Header, side rails and Back to Home, as on the Villa interface.
 const marcellus = Marcellus({ subsets: ['latin'], weight: '400', variable: '--font-marcellus' })
-const instrument = Instrument_Sans({ subsets: ['latin'], weight: '700', variable: '--font-instrument' })
+const instrument = Instrument_Sans({ subsets: ['latin'], weight: '600', variable: '--font-instrument' })
 
 export const metadata: Metadata = { title: 'Azure Bay | Hiranandani Sands, Alibaug' }
 

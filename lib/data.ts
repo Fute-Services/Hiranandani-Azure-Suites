@@ -8,8 +8,7 @@ export const PROJECT = {
   name: 'Azure Bay',
   place: 'Hiranandani Sands, Alibaug',
   note: 'Premium furnished serviced apartments at Hiranandani Sands, Alibaug.',
-  logo: '/media/logo-light.png',        // input drive hiranandaniLogo.png, grey text made ivory for the dark header
-  logoDark: '/media/logo-dark.png',     // same logo in its original black and grey, for the pale pages (Location, Project Info)
+  home: 'https://sands-glass-gallery.vercel.app', // Back to Home: Hiranandani Sands main interface, same link as the Villa interface
   splashLogo: '/media/sands-alibaug-logo.png', // input drive alibaug.jpeg (Hiranandani_alibaug_logo), background removed
 }
 
@@ -80,18 +79,80 @@ export const GALLERY: [Photo, string, string][][] = [
    ['living', 'Residents Lounge', 'Elegant social spaces to meet, relax and unwind.']],
 ]
 
-// Suite Explorer. Plans are drawn in a 970×545 space; marker positions use the same space, so a real plan
-// image of that shape (drop it in public/media/floors/ and set img) lines up with them.
-export const PLAN_W = 970, PLAN_H = 545
-export type FloorPlanId = 'typical' | 'refuge'
-export const FLOOR_PLANS: { id: FloorPlanId; name: string; label: string; img: string }[] = [
-  { id: 'typical', name: 'Typical floor', label: 'TYPICAL FLOOR', img: '' }, // pending: /media/floors/typical.jpg
-  { id: 'refuge', name: 'Refuge floor', label: 'REFUGE FLOOR', img: '' },    // pending: /media/floors/refuge.jpg, suite list [TBC]
+// Suite Explorer. Areas and floors come from the sale plan drawings (AZURE SUITES, 26.11.2026).
+export type FlatType = 'Studio Type 1' | 'Studio Type 2' | '1BHK'
+export type Area = { rera: [string, string]; other: [string, string]; total: [string, string] } // [sq.mt., sq.ft.]
+export const AREAS: Record<FlatType, Area> = {
+  'Studio Type 1': { rera: ['30.88', '332.39'], other: ['2.10', '22.60'], total: ['32.98', '354.99'] },
+  'Studio Type 2': { rera: ['35.12', '378.03'], other: ['2.10', '22.60'], total: ['37.22', '400.63'] },
+  '1BHK': { rera: ['44.12', '474.90'], other: ['5.02', '54.03'], total: ['49.14', '528.93'] },
+}
+export const ROOMS: Record<FlatType, [string, string][]> = {
+  'Studio Type 1': [['Studio apartment', `10'7" × 19'2"`], ['Kitchenette', `6'7" × 10'5"`], ['Toilet', `6'0" × 7'11"`], ['Balcony', `7'6" × 3'0"`]],
+  'Studio Type 2': [['Studio apartment', `10'3" × 22'10"`], ['Kitchenette', `6'3" × 11'10"`], ['Toilet', `6'0" × 7'11"`], ['Entrance', `3'0" × 3'2"`], ['Balcony', `7'6" × 3'0"`]],
+  '1BHK': [['Living', `16'10" × 10'6"`], ['Dining', `8'2" × 6'8"`], ['Kitchen', `8'0" × 6'3"`], ['Bedroom', `11'4" × 10'11"`], ['Toilet', `4'5" × 8'1"`], ['Bedroom balcony', `6'0" × 4'6"`], ['Living balcony', `4'6" × 6'0"`]],
+}
+export const AREA_NOTES = [
+  'Minor variations up to (+/-) 3% in actual carpet areas may occur on account of site conditions / columns / finishes etc.',
+  'In toilets, the carpet area are inclusive of ledge walls (if any).',
+  'Convention 1 sq. mt. = 10.764 sq. ft.',
+  'Other area comprise of balcony.',
 ]
-const row = (nos: number[], xs: number[], y: number) => nos.map((n, i) => ({ no: String(n).padStart(2, '0'), x: xs[i], y }))
-export const SUITE_WINGS = [
-  { name: 'Upper wing', suites: row([1, 2, 3, 4, 5, 6, 7, 8, 9], [113, 215, 305, 397, 487, 579, 671, 762, 866], 205) },
-  { name: 'Lower wing', suites: row([10, 11, 12, 13, 14, 15], [104, 200, 294, 680, 776, 874], 342) },
+
+// A spot is a clickable area [x, y, width, height] in the w × h space of its plan image; type null = refuge area.
+export type Spot = { id: string; type: FlatType | null; box: [number, number, number, number] }
+export type PlanId = 'typical' | 'refuge' | 'unit'
+export type Plan = {
+  id: PlanId; name: string; img: string; w: number; h: number
+  floors: number[]                       // empty = not tied to floors (Unit plan)
+  spots: Spot[]
+  statement: [FlatType | null, string][] // carpet area rows: [type, flat numbers]; null = refuge area
+}
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
+const flat = (no: number, type: FlatType | null, ...box: Spot['box']): Spot => ({ id: String(no), type, box })
+
+export const PLANS: Plan[] = [
+  {
+    id: 'typical', name: 'Typical floor', img: '/media/floors/typical.webp', w: 1492, h: 728,
+    // Client list. The drawing's title block leaves out the 17th floor: [TBC]
+    floors: [...range(6, 9), ...range(11, 14), ...range(16, 19), ...range(21, 24), ...range(26, 29), ...range(31, 35)],
+    spots: [
+      flat(1, 'Studio Type 1', 342, 350, 151, 202), flat(2, 'Studio Type 1', 185, 350, 156, 202),
+      flat(3, 'Studio Type 2', 32, 319, 150, 232), flat(4, '1BHK', 45, 18, 159, 299),
+      flat(5, 'Studio Type 1', 204, 80, 155, 206), flat(6, 'Studio Type 1', 359, 80, 155, 206),
+      flat(7, 'Studio Type 1', 514, 80, 156, 206), flat(8, 'Studio Type 1', 670, 80, 155, 206),
+      flat(9, 'Studio Type 1', 825, 80, 155, 206), flat(10, 'Studio Type 1', 980, 80, 156, 206),
+      flat(11, 'Studio Type 1', 1136, 80, 155, 206), flat(12, '1BHK', 1291, 18, 157, 299),
+      flat(13, 'Studio Type 2', 1312, 319, 158, 232), flat(14, 'Studio Type 1', 1157, 350, 154, 202),
+      flat(15, 'Studio Type 1', 1001, 350, 155, 202),
+    ],
+    statement: [['Studio Type 1', '1, 2, 5 to 11, 14, 15'], ['Studio Type 2', '3 & 13'], ['1BHK', '4 & 12']],
+  },
+  {
+    id: 'refuge', name: 'Refuge floor', img: '/media/floors/refuge.webp', w: 1294, h: 666,
+    floors: [5, 10, 15, 20, 25, 30],
+    spots: [
+      flat(1, 'Studio Type 1', 296, 294, 131, 176), flat(2, 'Studio Type 1', 160, 294, 135, 176),
+      flat(3, 'Studio Type 2', 27, 267, 130, 202), flat(4, '1BHK', 38, 4, 138, 261),
+      flat(5, 'Studio Type 1', 176, 58, 135, 180), flat(6, 'Studio Type 1', 311, 58, 135, 180),
+      flat(7, 'Studio Type 1', 445, 58, 135, 180), flat(8, 'Studio Type 1', 581, 58, 135, 180),
+      flat(9, 'Studio Type 1', 715, 58, 135, 180), flat(10, 'Studio Type 1', 850, 58, 135, 180),
+      flat(11, 'Studio Type 1', 985, 58, 135, 180), flat(12, '1BHK', 1120, 4, 136, 261),
+      flat(13, null, 1138, 265, 137, 203), flat(14, 'Studio Type 1', 1003, 294, 134, 176),
+      flat(15, 'Studio Type 1', 868, 294, 135, 176),
+    ],
+    statement: [['Studio Type 1', '1, 2, 5 to 11, 14, 15'], ['Studio Type 2', '3'], ['1BHK', '4 & 12'], [null, '13']],
+  },
+  {
+    id: 'unit', name: 'Unit plan', img: '/media/floors/unit.webp', w: 1162, h: 632,
+    floors: [],
+    spots: [
+      { id: 'Studio Type 1', type: 'Studio Type 1', box: [28, 178, 314, 452] },
+      { id: 'Studio Type 2', type: 'Studio Type 2', box: [398, 128, 354, 502] },
+      { id: '1BHK', type: '1BHK', box: [758, 0, 394, 630] },
+    ],
+    statement: [['Studio Type 1', '1, 2, 5 to 11, 14, 15'], ['Studio Type 2', '3 & 13'], ['1BHK', '4 & 12']],
+  },
 ]
 
 // Project Info: same layout as Hiranandani Sands Alibaug. Overview copy is pending client input.
