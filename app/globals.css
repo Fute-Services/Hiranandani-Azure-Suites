@@ -13,40 +13,40 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
 /* ---------- Header ---------- */
-/* No bar and no box: logo | AZURE BAY lockup straight on the page, top left, as on Hiranandani Sands. .light = on the pale pages. */
-:root{--head:92px;--foot:58px}
-header{position:absolute;z-index:5;top:20px;left:28px;height:56px;display:flex;align-items:center;gap:20px;pointer-events:none;color:var(--ivory)}
-header.light{color:#17414a}
-.logo{height:52px;width:auto}
-.brand{display:flex;flex-direction:column;justify-content:center;gap:9px;height:100%;padding-left:20px;border-left:1px solid rgba(176,141,94,.6);line-height:1;white-space:nowrap}
-.brand b{font:400 29px/1 var(--font-marcellus),serif;letter-spacing:.05em}
-.brand small{font:700 11px/1 var(--font-instrument),sans-serif;letter-spacing:.17em;color:var(--gold)}
-header.light .brand small{color:#94703f}
+/* As on the Villa interface: AZURE BAY | HIRANANDANI SANDS, ALIBAUG on one line, Back to Home top right. .light = on the pale pages. */
+:root{--head:92px;--foot:58px;--inset:clamp(12px,2vw,40px)}
+header{position:absolute;z-index:5;top:12px;left:var(--inset);right:var(--inset);height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;color:#fff}
+.brand{display:flex;align-items:center;font:400 clamp(17px,1.68vw,24px)/1.1 var(--font-marcellus),Georgia,serif;letter-spacing:.055em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 3px rgba(5,25,27,.75),0 0 12px rgba(5,25,27,.5)}
+.brand small{margin-left:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.85);font-size:1em;line-height:1.6;color:#fce29f}
+header.light{color:var(--rail-ink)}
+header.light .brand{text-shadow:none}
+header.light .brand small{color:#85601a;border-color:currentColor}
+.home-link{pointer-events:auto;flex-shrink:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font:600 12px var(--font-instrument),sans-serif;text-decoration:none;color:var(--rail-ink);background:var(--rail-glass);border:1px solid rgba(255,255,255,.82);box-shadow:0 6px 18px rgba(5,44,45,.22);transition:background .3s var(--ease)}
+.home-link:hover{background:#fffdf5}
+.home-link:focus-visible{outline:2px solid var(--rail-ink);outline-offset:-3px}
 
 /* ---------- Layout ---------- */
 .layout{position:relative;display:flex;height:calc(100dvh - var(--foot))}
-/* Side rails, as on the Hiranandani Sands main interface: wide cream glass capsules, round icons, bold labels, peach active card. */
-:root{--bronze-1:#c99545;--bronze-2:#8a5a1c;--rail:108px;--rail-ink:#17414a;--rail-glass:linear-gradient(160deg,rgba(246,243,232,.93),rgba(214,216,199,.88))}
-.rail{position:absolute;z-index:4;top:calc(50% + var(--head)/2);left:22px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;transition:opacity .4s var(--ease),transform .45s var(--ease)}
-#right{left:auto;right:22px}
+/* Side rails, as on the Villa interface: thin cream glass capsules, small round icons and labels, gold-tinted active item. */
+:root{--bronze-1:#c99545;--bronze-2:#8a5a1c;--rail:58px;--rail-ink:#153b3e;--rail-glass:linear-gradient(145deg,rgba(255,253,243,.91),rgba(246,239,227,.8))}
+.rail{position:absolute;z-index:4;top:calc(50% + var(--head)/2);left:var(--inset);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .4s var(--ease),transform .45s var(--ease)}
+#right{left:auto;right:var(--inset)}
 #left.hidden{opacity:0;pointer-events:none;transform:translate(-30px,-50%)}
 #right.hidden{opacity:0;pointer-events:none;transform:translate(30px,-50%)}
-.rcap{width:var(--rail);display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:38px;
-  background:var(--rail-glass);border:1px solid rgba(255,255,255,.75);box-shadow:0 14px 36px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(14px) saturate(1.1)}
-.menu{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:9px 2px 10px;border:1px solid transparent;border-radius:30px;text-align:center;font:600 13px/1.25 var(--font-outfit),sans-serif;color:var(--rail-ink)}
-.menu .ic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(23,65,74,.1);color:var(--rail-ink);transition:all .35s var(--ease)}
-.menu .ic svg{width:21px;height:21px;stroke-width:1.6}
-.menu:hover .ic{background:rgba(255,255,255,.85)}
-.menu.active{background:linear-gradient(145deg,#f8f1e2,#f3dcb6);border-color:rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(120,90,40,.18)}
-.menu.active .ic{background:#0f3a44;border-color:#0f3a44;color:#fff}
-#left .menu:focus-visible,#right .menu:focus-visible{outline:2px solid #0f3a44;outline-offset:-2px}
-.round{flex-shrink:0;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:var(--rail-ink);background:var(--rail-glass);border:1px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(0,0,0,.28)}
-.round.txt{font:600 12px/1 var(--font-outfit),sans-serif}
+.rcap{width:var(--rail);display:flex;flex-direction:column;gap:4px;padding:2px 2px 9px;border-radius:32px;
+  background:var(--rail-glass);border:1px solid rgba(255,255,255,.82);box-shadow:0 12px 34px rgba(5,44,45,.22),inset 0 1px 2px rgba(255,255,255,.9);backdrop-filter:blur(22px) saturate(1.4)}
+.menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;min-height:58px;padding:5px 0;border:1px solid transparent;border-radius:28px;text-align:center;font:600 8px/1.25 var(--font-instrument),sans-serif;color:var(--rail-ink)}
+.menu .ic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(21,59,62,.16);transition:all .35s var(--ease)}
+.menu .ic svg{width:18px;height:18px;stroke-width:1.6}
+.menu:hover{background:rgba(255,253,245,.72);border-color:#fff}
+.menu.active{background:linear-gradient(145deg,#fffdf5,#e9d6ad);border-color:#fff;box-shadow:0 2px 8px rgba(38,63,49,.11)}
+.menu.active .ic{background:var(--rail-ink);border-color:var(--rail-ink);color:#fffdf5}
+#left .menu:focus-visible,#right .menu:focus-visible{outline:2px solid var(--rail-ink);outline-offset:-3px}
+.round{flex-shrink:0;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--rail-ink);background:var(--rail-glass);border:1px solid rgba(255,255,255,.82);box-shadow:0 6px 18px rgba(5,44,45,.22)}
+.round.txt{font:600 10px/1 var(--font-instrument),sans-serif}
 .round:hover{background:#fff;transform:scale(1.05)}
-/* Short screens: tighten the rail so every item and its round button stay visible. */
-@media(max-height:760px){.rail{gap:10px}.rcap{gap:2px;padding:6px}.menu{gap:4px;padding:6px 2px 7px;font-size:12px}.menu .ic{width:36px;height:36px}.menu .ic svg{width:18px;height:18px}.round{width:40px;height:40px}}
-.layout.with-menu .screen{padding-left:calc(var(--rail) + 24px + 4%);max-width:min(1136px,calc(100% - var(--rail) - 38px))}
-.layout.with-menu .screen.wide{padding-right:calc(var(--rail) + 24px + 2%);max-width:none}
+.layout.with-menu .screen{padding-left:calc(var(--rail) + var(--inset) + 2.5%);max-width:min(1136px,calc(100% - var(--rail) - 38px))}
+.layout.with-menu .screen.wide{padding-right:calc(var(--rail) + var(--inset) + 2.5%);max-width:none}
 /* Sub-sections: one bar, one row; it scrolls sideways only if a screen is too narrow for every tab. */
 .subtabs{display:flex;flex-wrap:nowrap;gap:2px;width:max-content;max-width:100%;margin-top:22px;padding:4px;border-radius:999px;overflow-x:auto;scrollbar-width:none;
   background:rgba(10,26,32,.55);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 22px rgba(0,0,0,.25)}
@@ -223,9 +223,10 @@ footer{position:relative;height:58px;display:grid;grid-template-columns:1fr auto
 
 @media(max-width:1100px){.explorer{grid-template-columns:1fr}}
 @media(max-width:820px){
-  :root{--head:68px;--foot:54px}header{top:12px;left:14px;height:44px;gap:12px}
-  .logo{height:36px}.brand{gap:7px;padding-left:12px}.brand b{font-size:21px}.brand small{font-size:8px;letter-spacing:.12em}
-  .rcap{width:58px;padding:6px 4px;border-radius:29px}#left{left:8px}#right{right:8px}.menu .name{display:none}.menu{padding:5px 0;border-radius:25px}.round{width:40px;height:40px}
+  :root{--head:68px;--foot:54px}header{top:12px;height:44px;gap:12px}
+  .brand{display:block;font-size:17px}.brand small{display:block;margin:3px 0 0;padding:0;border:0;font-size:11px;line-height:1.2}
+  .home-link span{display:none}.home-link{width:40px;padding:0;justify-content:center}
+  #left{left:8px}#right{right:8px}.menu .name{display:none}.menu{min-height:48px}
   .layout.with-menu .screen,.layout.with-menu .screen.wide{padding-left:76px;padding-right:76px;max-width:none}
   .screen{padding:36px 22px 56px}.f-title{display:none}.fb span{display:none}.dots{gap:7px}
   footer{height:54px;padding:0 8px}
@@ -317,22 +318,23 @@ a.btn{text-decoration:none;color:inherit}a.btn.gold{color:var(--ink)}
 /* Screen corner action (Download brochure, Back to Azure Bay): top right, clear of the right rail. */
 .screen{position:relative}
 .corner{position:absolute;z-index:2;top:26px;right:3.5%;border-radius:999px;padding:11px 20px}
-.layout.with-menu .corner{right:calc(var(--rail) + 24px + 2%)}
+.layout.with-menu .corner{right:calc(var(--rail) + var(--inset) + 2.5%)}
 
 /* ---------- Suite Explorer ---------- */
-.sx{display:grid;grid-template-columns:210px minmax(0,1fr) 230px;gap:16px;margin-top:18px;align-items:start}
+.sx{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:16px;margin-top:18px;align-items:start}
 .sx-panel{border-radius:20px;background:rgba(10,26,32,.62);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(0,0,0,.3)}
 .sx h3{font:400 24px/1.1 var(--serif)}
 .sx-left,.sx-right{padding:18px 16px}
+.sx-right{background:rgba(10,26,32,.84)}
 .sx-plans{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .sx-plan{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:400;border:1px solid var(--line);background:rgba(246,242,233,.04)}
 .sx-plan:hover{border-color:var(--line-2)}
 .sx-plan.on{color:#fff;border-color:transparent;background:linear-gradient(180deg,var(--bronze-1),var(--bronze-2));box-shadow:0 6px 16px rgba(138,90,28,.4)}
 .sx-plan svg{width:14px;height:14px}
 .sx-k{margin:22px 0 6px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
-.sx-wing{margin:10px 0 8px;font-size:12px;color:rgba(246,242,233,.6)}
-.sx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.sx-grid button{height:42px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:rgba(246,242,233,.05)}
+.sx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-height:max(200px,calc(100dvh - var(--head) - var(--foot) - 450px));margin-right:-8px;padding-right:8px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.sx-grid.one{grid-template-columns:1fr}
+.sx-grid button{height:38px;border-radius:10px;font-size:13px;border:1px solid var(--line);background:rgba(246,242,233,.05)}
 .sx-grid button:hover{border-color:var(--line-2);background:rgba(246,242,233,.1)}
 .sx-grid button.on{color:#fff;border-color:transparent;background:linear-gradient(180deg,var(--bronze-1),var(--bronze-2))}
 .sx-clear{width:100%;margin-top:16px;padding:11px;border-radius:999px;font-size:12px;border:1px solid var(--line-2);color:rgba(246,242,233,.8)}
@@ -340,16 +342,21 @@ a.btn{text-decoration:none;color:inherit}a.btn.gold{color:var(--ink)}
 .sx-mid{overflow:hidden}
 .sx-head{display:flex;align-items:baseline;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
 .sx-head span{font-size:11px;color:rgba(246,242,233,.55)}
-.fp-stage{position:relative;overflow:hidden;background:#f4f0e7}
-.fp-zoom{position:relative;transition:transform .6s var(--ease)}
+.fp-stage{position:relative;overflow:hidden;background:#fff;padding:12px}
+.fp-zoom{position:relative;transform-origin:0 0;transition:transform .6s var(--ease)}
 .fp-draw{display:block;width:100%;height:auto;user-select:none}
-.fp-pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:500;color:#fff;background:var(--ink);border:2px solid #fff;box-shadow:0 2px 8px rgba(12,33,40,.35)}
-.fp-pin:hover{transform:translate(-50%,-50%) scale(1.15)}
-.fp-pin.on{background:linear-gradient(180deg,var(--bronze-1),var(--bronze-2));transform:translate(-50%,-50%) scale(1.2);box-shadow:0 0 0 6px rgba(201,149,69,.3)}
+.fp-spot{position:absolute;padding:0;border:2px solid transparent;border-radius:4px}
+.fp-spot:hover{border-color:rgba(201,149,69,.7);background:rgba(201,149,69,.1)}
+.fp-spot.on{border-color:var(--bronze-1);background:rgba(201,149,69,.2)}
+.fp-spot:focus-visible{outline:2px solid var(--rail-ink);outline-offset:0}
+.fp-pending{display:grid;place-items:center;align-content:center;gap:8px;aspect-ratio:1492/728;border:1px dashed rgba(12,33,40,.3);border-radius:10px;text-align:center;color:var(--ink)}
+.fp-pending b{font:400 24px/1.2 var(--serif)}
+.fp-pending span{font-size:12px;color:rgba(12,33,40,.65)}
 .sx-zoom{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px;border-radius:999px;font-size:12px;font-weight:400;color:var(--ink);background:var(--ivory);border:1px solid var(--ivory)}
 .sx-zoom svg{width:15px;height:15px}
 .sx-zoom:hover{background:#fff}
-.sx-zoom.alt{margin-top:10px;color:var(--ivory);background:transparent;border-color:var(--line-2)}
+.sx-zooms{display:flex;gap:8px}
+.sx-zoom.alt{color:var(--ivory);background:transparent;border-color:var(--line-2)}
 .sx-zoom.alt:hover{border-color:var(--ivory)}
 .sx-zoom.on{color:#fff;border-color:transparent;background:linear-gradient(180deg,var(--bronze-1),var(--bronze-2))}
 .sx-zoom:disabled{opacity:.4;cursor:default}
@@ -360,6 +367,14 @@ a.btn{text-decoration:none;color:inherit}a.btn.gold{color:var(--ink)}
 .sx-right dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-top:14px;font-size:12px}
 .sx-right dt{color:rgba(246,242,233,.55)}
 .sx-right dd{margin:0;text-align:right}
-.sx-note{margin-top:18px;padding:12px 14px;border-radius:12px;font-size:11px;line-height:1.6;color:rgba(246,242,233,.7);background:rgba(201,178,138,.1);border:1px solid rgba(201,178,138,.2)}
-@media(max-width:1200px){.sx{grid-template-columns:190px minmax(0,1fr)}.sx-right{grid-column:1/-1}}
+/* Carpet area statement and compass, from the sale plan title block. */
+.cas{width:100%;margin-top:10px;border-collapse:collapse;font-size:10.5px;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums}
+.cas th,.cas td{padding:6px 3px;border:1px solid rgba(246,242,233,.2);font-weight:400}
+.cas th{color:var(--gold-2);background:rgba(201,178,138,.1)}
+.cas tr.on td{color:#fff;background:rgba(201,149,69,.35)}
+.sx-foot{display:flex;align-items:center;gap:12px;margin-top:12px}
+.sx-foot ol{flex:1;margin:0;padding-left:14px;font-size:10px;line-height:1.5;color:rgba(246,242,233,.65)}
+.compass{flex:none;width:104px;height:auto}
+.compass text{fill:var(--ivory);font:500 13px var(--sans);text-anchor:middle;dominant-baseline:central}
+@media(max-width:1200px){.sx{grid-template-columns:180px minmax(0,1fr)}.sx-right{grid-column:1/-1}}
 @media(max-width:820px){.sx{grid-template-columns:1fr}.corner{position:static;align-self:flex-start;margin-bottom:12px}}

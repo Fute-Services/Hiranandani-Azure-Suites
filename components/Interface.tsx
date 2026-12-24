@@ -141,7 +141,7 @@ export default function Interface() {
     if (menu && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {})
     else if (!menu && document.fullscreenElement) document.exitFullscreen?.()
   }
-  // Pages with a pale background need the dark logo and lettering.
+  // Pages with a pale background need the dark lettering.
   const light = id === 'destination' || id === 'info'
   const wide = id === 'gallery' || id === 'brochure' || id === 'suites'
   const rail = (side: 'left' | 'right') => SECTIONS.map((x, i) => ({ x, i })).filter(({ x }) => RIGHT_RAIL.includes(x.id) === (side === 'right'))
@@ -209,8 +209,8 @@ export default function Interface() {
       )}
 
       <header className={light ? 'light' : undefined}>
-        <img className="logo" src={light ? PROJECT.logoDark : PROJECT.logo} alt="Hiranandani Communities" />
-        <div className="brand"><b>AZURE BAY</b><small>HIRANANDANI SANDS, ALIBAUG</small></div>
+        <p className="brand">Azure Bay<small>Hiranandani Sands, Alibaug</small></p>
+        <a className="home-link" href={PROJECT.home} aria-label="Back to Home, Hiranandani Sands"><Icon d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" size={18} /><span>Back to Home</span></a>
       </header>
 
       <div className={`layout${menu ? ' with-menu' : ''}`}>
